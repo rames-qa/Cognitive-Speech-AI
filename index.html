@@ -291,7 +291,7 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            const BACKEND_URL = "http://127.0.0.1:5000";
+            const BACKEND_URL = "";
 
             const LocalizationMatrix = {
                 en: {
@@ -363,144 +363,146 @@
                     footerText: "© 2026 ಕಾಗ್ನಿಟಿವ್ ಎಐ ಅಡ್ವಾನ್ಸಡ್ ವೆಬ್ ಪ್ರಾಜೆಕ್ಟ್"
                 }
             };
-              const PLATFORMS = [
-    // Shopping & E-Commerce
-    { name: "amazon", aliases: ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], base: "https://www.amazon.in/", search: "/s?k=" },
-    { name: "flipkart", aliases: ["flipkart shopping"], base: "https://www.flipkart.com/", search: "/search?q=" },
-    { name: "myntra", aliases: ["fashion", "clothes", "clothing"], base: "https://www.myntra.com/", search: "/" },
-    { name: "meesho", aliases: [], base: "https://www.meesho.com/", search: "/search?q=" },
-    { name: "ajio", aliases: ["fashion shopping"], base: "https://www.ajio.com/", search: "/search/?text=" },
-    { name: "nykaa", aliases: ["beauty", "cosmetics"], base: "https://www.nykaa.com/", search: "/search/result/?q=" },
-    { name: "ebay", aliases: [], base: "https://www.ebay.com/", search: "/sch/i.html?_nkw=" },
-    { name: "walmart", aliases: [], base: "https://www.walmart.com/", search: "/search?q=" },
-    { name: "aliexpress", aliases: [], base: "https://www.aliexpress.com/", search: "/w/wholesale-" },
-    { name: "etsy", aliases: [], base: "https://www.etsy.com/", search: "/search?q=" },
-    { name: "play store", aliases: ["google play store", "google play", "playstore"], base: "https://play.google.com/store", search: "/search?q=" },
+            const PLATFORMS = [
+                // Shopping & E-Commerce
+                { name: "amazon", aliases: ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], base: "https://www.amazon.in/", search: "/s?k=" },
+                { name: "flipkart", aliases: ["flipkart shopping"], base: "https://www.flipkart.com/", search: "/search?q=" },
+                { name: "myntra", aliases: ["fashion", "clothes", "clothing"], base: "https://www.myntra.com/", search: "/" },
+                { name: "meesho", aliases: [], base: "https://www.meesho.com/", search: "/search?q=" },
+                { name: "ajio", aliases: ["fashion shopping"], base: "https://www.ajio.com/", search: "/search/?text=" },
+                { name: "nykaa", aliases: ["beauty", "cosmetics"], base: "https://www.nykaa.com/", search: "/search/result/?q=" },
+                { name: "ebay", aliases: [], base: "https://www.ebay.com/", search: "/sch/i.html?_nkw=" },
+                { name: "walmart", aliases: [], base: "https://www.walmart.com/", search: "/search?q=" },
+                { name: "aliexpress", aliases: [], base: "https://www.aliexpress.com/", search: "/w/wholesale-" },
+                { name: "etsy", aliases: [], base: "https://www.etsy.com/", search: "/search?q=" },
+                { name: "play store", aliases: ["google play store", "google play", "playstore"], base: "https://play.google.com/store", search: "/search?q=" },
 
-    // Food, Grocery & Delivery
-    { name: "zomato", aliases: ["food", "restaurants", "biryani"], base: "https://www.zomato.com/", search: "/india?q=" },
-    { name: "swiggy", aliases: [], base: "https://www.swiggy.com/", search: "/search?query=" },
-    { name: "blinkit", aliases: ["instant grocery", "grocery delivery"], base: "https://blinkit.com/", search: "/s/?q=" },
-    { name: "zepto", aliases: [], base: "https://www.zeptonow.com/", search: "/search?query=" },
-    { name: "bigbasket", aliases: [], base: "https://www.bigbasket.com/", search: "/ps/?q=" },
-    { name: "ubereats", aliases: [], base: "https://www.ubereats.com/", search: "/search?q=" },
-    { name: "doordash", aliases: [], base: "https://www.doordash.com/", search: "/search/store/" },
+                // Food, Grocery & Delivery
+                { name: "zomato", aliases: ["food", "restaurants", "biryani"], base: "https://www.zomato.com/", search: "/india?q=" },
+                { name: "swiggy", aliases: [], base: "https://www.swiggy.com/", search: "/search?query=" },
+                { name: "blinkit", aliases: ["instant grocery", "grocery delivery"], base: "https://blinkit.com/", search: "/s/?q=" },
+                { name: "zepto", aliases: [], base: "https://www.zeptonow.com/", search: "/search?query=" },
+                { name: "bigbasket", aliases: [], base: "https://www.bigbasket.com/", search: "/ps/?q=" },
+                { name: "ubereats", aliases: [], base: "https://www.ubereats.com/", search: "/search?q=" },
+                { name: "doordash", aliases: [], base: "https://www.doordash.com/", search: "/search/store/" },
 
-    // Communication & Social Media
-    { name: "gmail", aliases: ["google mail", "email", "mail", "inbox"], base: "https://mail.google.com/mail/u/0/", search: "/mail/u/0/#search/" },
-    { name: "outlook", aliases: ["microsoft mail"], base: "https://outlook.live.com/", search: "/mail/0/search/" },
-    { name: "yahoo_mail", aliases: ["yahoo mail"], base: "https://mail.yahoo.com/", search: "/d/search/keyword=" },
-    { name: "facebook", aliases: ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], base: "https://www.facebook.com/", search: "/search/top/?q=" },
-    { name: "instagram", aliases: ["insta"], base: "https://www.instagram.com/", search: "/explore/search/keyword/" },
-    { name: "whatsapp", aliases: ["whatsapp web", "message", "chat"], base: "https://web.whatsapp.com/", search: "/" },
-    { name: "telegram", aliases: [], base: "https://web.telegram.org/", search: "/" },
-    { name: "messenger", aliases: [], base: "https://www.messenger.com/", search: "/" },
-    { name: "x", aliases: ["twitter"], base: "https://x.com/", search: "/search?q=" },
-    { name: "threads", aliases: [], base: "https://www.threads.com/", search: "/search?q=" },
-    { name: "pinterest", aliases: [], base: "https://www.pinterest.com/", search: "/search/pins/?q=" },
-    { name: "snapchat", aliases: [], base: "https://www.snapchat.com/", search: "/" },
+                // Communication & Social Media
+                { name: "gmail", aliases: ["google mail", "email", "mail", "inbox"], base: "https://mail.google.com/mail/u/0/", search: "/mail/u/0/#search/" },
+                { name: "outlook", aliases: ["microsoft mail"], base: "https://outlook.live.com/", search: "/mail/0/search/" },
+                { name: "yahoo_mail", aliases: ["yahoo mail"], base: "https://mail.yahoo.com/", search: "/d/search/keyword=" },
+                { name: "facebook", aliases: ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], base: "https://www.facebook.com/", search: "/search/top/?q=" },
+                { name: "instagram", aliases: ["insta"], base: "https://www.instagram.com/", search: "/explore/search/keyword/?q=" },
+                { name: "whatsapp", aliases: ["whatsapp web", "message", "chat"], base: "https://web.whatsapp.com/", search: "/" },
+                { name: "telegram", aliases: [], base: "https://web.telegram.org/", search: "/" },
+                { name: "messenger", aliases: [], base: "https://www.messenger.com/", search: "/" },
+                { name: "x", aliases: ["twitter"], base: "https://x.com/", search: "/search?q=" },
+                { name: "threads", aliases: [], base: "https://www.threads.com/", search: "/search?q=" },
+                { name: "pinterest", aliases: [], base: "https://www.pinterest.com/", search: "/search/pins/?q=" },
+                { name: "snapchat", aliases: [], base: "https://www.snapchat.com/", search: "/" },
 
-    // Video, Music & Entertainment
-    { name: "youtube", aliases: ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], base: "https://www.youtube.com/", search: "/results?search_query=" },
-    { name: "youtube tv", aliases: ["youtube television", "youtube live tv"], base: "https://tv.youtube.com/" },
-    { name: "spotify", aliases: [], base: "https://open.spotify.com/", search: "/search/" },
-    { name: "netflix", aliases: [], base: "https://www.netflix.com/", search: "/search?q=" },
-    { name: "prime_video", aliases: ["prime video"], base: "https://www.primevideo.com/", search: "/search/ref=atv_nb_sr?phrase=" },
-    { name: "hotstar", aliases: ["jiohotstar"], base: "https://www.hotstar.com/", search: "/in/search?q=" },
-    { name: "apple_music", aliases: ["apple music"], base: "https://music.apple.com/", search: "/search?term=" },
-    { name: "soundcloud", aliases: [], base: "https://soundcloud.com/", search: "/search?q=" },
-    { name: "twitch", aliases: [], base: "https://www.twitch.tv/", search: "/search?term=" },
+                // Video, Music & Entertainment
+                { name: "youtube", aliases: ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], base: "https://www.youtube.com/", search: "/results?search_query=" },
+                { name: "youtube tv", aliases: ["youtube television", "youtube live tv"], base: "https://tv.youtube.com/" },
+                { name: "spotify", aliases: [], base: "https://open.spotify.com/", search: "/search/" },
+                { name: "netflix", aliases: [], base: "https://www.netflix.com/", search: "/search?q=" },
+                { name: "prime_video", aliases: ["prime video"], base: "https://www.primevideo.com/", search: "/search/ref=atv_nb_sr?phrase=" },
+                { name: "hotstar", aliases: ["jiohotstar"], base: "https://www.hotstar.com/", search: "/in/search?q=" },
+                { name: "apple_music", aliases: ["apple music"], base: "https://music.apple.com/", search: "/search?term=" },
+                { name: "soundcloud", aliases: [], base: "https://soundcloud.com/", search: "/search?q=" },
+                { name: "twitch", aliases: [], base: "https://www.twitch.tv/", search: "/search?term=" },
 
-    // Search, Knowledge & News
-    { name: "google", aliases: ["google search", "web search"], base: "https://www.google.com/", search: "/search?q=" },
-    { name: "bing", aliases: [], base: "https://www.bing.com/", search: "/search?q=" },
-    { name: "duckduckgo", aliases: [], base: "https://duckduckgo.com/", search: "/?q=" },
-    { name: "news", aliases: ["google news", "world news", "global news", "breaking news", "latest news", "current affairs"], base: "https://news.google.com/", search: "/search?q=" },
-    { name: "wikipedia", aliases: ["wiki"], base: "https://en.wikipedia.org/", search: "/wiki/Special:Search?search=" },
-    { name: "reddit", aliases: [], base: "https://www.reddit.com/", search: "/search/?q=" },
-    { name: "quora", aliases: [], base: "https://www.quora.com/", search: "/search?q=" },
+                // Search, Knowledge & News
+                { name: "google", aliases: ["google search", "web search"], base: "https://www.google.com/", search: "/search?q=" },
+                { name: "bing", aliases: [], base: "https://www.bing.com/", search: "/search?q=" },
+                { name: "duckduckgo", aliases: [], base: "https://duckduckgo.com/", search: "/?q=" },
+                { name: "news", aliases: ["google news", "world news", "global news", "breaking news", "latest news", "current affairs"], base: "https://news.google.com/", search: "/search?q=" },
+                { name: "wikipedia", aliases: ["wiki"], base: "https://en.wikipedia.org/", search: "/wiki/Special:Search?search=" },
+                { name: "reddit", aliases: [], base: "https://www.reddit.com/", search: "/search/?q=" },
+                { name: "quora", aliases: [], base: "https://www.quora.com/", search: "/search?q=" },
 
-    // Software Development & AI
-    { name: "github", aliases: [], base: "https://github.com/", search: "/search?q=" },
-    { name: "stackoverflow", aliases: ["stack overflow"], base: "https://stackoverflow.com/", search: "/search?q=" },
-    { name: "gitlab", aliases: [], base: "https://gitlab.com/", search: "/search?search=" },
-    { name: "bitbucket", aliases: [], base: "https://bitbucket.org/", search: "/repo/all?name=" },
-    { name: "huggingface", aliases: [], base: "https://huggingface.co/", search: "/search/full-text?q=" },
-    { name: "kaggle", aliases: [], base: "https://www.kaggle.com/", search: "/search?q=" },
-    { name: "openai", aliases: ["chatgpt", "ai assistant"], base: "https://platform.openai.com/", search: "/" },
-    { name: "claude", aliases: [], base: "https://claude.ai/", search: "/" },
-    { name: "gemini", aliases: [], base: "https://gemini.google.com/", search: "/" },
+                // Software Development & AI
+                { name: "github", aliases: [], base: "https://github.com/", search: "/search?q=" },
+                { name: "stackoverflow", aliases: ["stack overflow"], base: "https://stackoverflow.com/", search: "/search?q=" },
+                { name: "gitlab", aliases: [], base: "https://gitlab.com/", search: "/search?search=" },
+                { name: "bitbucket", aliases: [], base: "https://bitbucket.org/", search: "/repo/all?name=" },
+                { name: "huggingface", aliases: [], base: "https://huggingface.co/", search: "/search/full-text?q=" },
+                { name: "kaggle", aliases: [], base: "https://www.kaggle.com/", search: "/search?q=" },
+                { name: "openai", aliases: ["chatgpt", "ai assistant"], base: "https://platform.openai.com/", search: "/" },
+                { name: "claude", aliases: [], base: "https://claude.ai/", search: "/" },
+                { name: "gemini", aliases: [], base: "https://gemini.google.com/", search: "/" },
 
-    // Professional & Productivity
-    { name: "linkedin", aliases: [], base: "https://www.linkedin.com/", search: "/search/results/all/?keywords=" },
-    { name: "microsoft_teams", aliases: ["microsoft teams", "teams"], base: "https://teams.microsoft.com/", search: "/" },
-    { name: "slack", aliases: [], base: "https://slack.com/", search: "/" },
-    { name: "notion", aliases: [], base: "https://www.notion.so/", search: "/" },
-    { name: "trello", aliases: [], base: "https://trello.com/", search: "/search?q=" },
-    { name: "asana", aliases: [], base: "https://app.asana.com/", search: "/" },
-    { name: "google maps", aliases: ["maps", "navigation"], base: "https://www.google.com/maps", search: "/search/" },
-    { name: "google drive", aliases: ["drive"], base: "https://drive.google.com/drive/u/0/", search: "/drive/search?q=" },
-    { name: "google calendar", aliases: ["calendar", "schedule"], base: "https://calendar.google.com/calendar/u/0/r", search: "/calendar/u/0/r/search?q=" },
-    { name: "google meet", aliases: ["meet"], base: "https://meet.google.com/" },
-    { name: "google photos", aliases: ["photos"], base: "https://photos.google.com/" },
-    { name: "google docs", aliases: ["docs"], base: "https://docs.google.com/document/u/0/" },
-    { name: "google sheets", aliases: ["sheets"], base: "https://sheets.google.com/" },
-    { name: "dropbox", aliases: [], base: "https://www.dropbox.com/", search: "/home" },
+                // Professional & Productivity
+                { name: "linkedin", aliases: [], base: "https://www.linkedin.com/", search: "/search/results/all/?keywords=" },
+                { name: "microsoft_teams", aliases: ["microsoft teams", "teams"], base: "https://teams.microsoft.com/", search: "/" },
+                { name: "slack", aliases: [], base: "https://slack.com/", search: "/" },
+                { name: "notion", aliases: [], base: "https://www.notion.so/", search: "/" },
+                { name: "trello", aliases: [], base: "https://trello.com/", search: "/search?q=" },
+                { name: "asana", aliases: [], base: "https://app.asana.com/", search: "/" },
+                { name: "google maps", aliases: ["maps", "navigation"], base: "https://www.google.com/maps", search: "/search/" },
+                { name: "google drive", aliases: ["drive"], base: "https://drive.google.com/drive/u/0/", search: "/drive/search?q=" },
+                { name: "google calendar", aliases: ["calendar", "schedule"], base: "https://calendar.google.com/calendar/u/0/r", search: "/calendar/u/0/r/search?q=" },
+                { name: "google meet", aliases: ["meet"], base: "https://meet.google.com/" },
+                { name: "google photos", aliases: ["photos"], base: "https://photos.google.com/" },
+                { name: "google docs", aliases: ["docs"], base: "https://docs.google.com/document/u/0/" },
+                { name: "google sheets", aliases: ["sheets"], base: "https://sheets.google.com/" },
+                { name: "dropbox", aliases: [], base: "https://www.dropbox.com/", search: "/home" },
 
-    // Travel, Transport & Hotel
-    { name: "redbus", aliases: ["bus", "bus booking"], base: "https://www.redbus.in/", search: "/" },
-    { name: "irctc", aliases: ["train", "railway"], base: "https://www.irctc.co.in/", search: "/nget/train-search" },
-    { name: "makemytrip", aliases: ["flight booking", "hotel booking"], base: "https://www.makemytrip.com/", search: "/" },
-    { name: "goibibo", aliases: [], base: "https://www.goibibo.com/", search: "/" },
-    { name: "booking", aliases: ["booking.com"], base: "https://www.booking.com/", search: "/searchresults.html?ss=" },
-    { name: "airbnb", aliases: [], base: "https://www.airbnb.com/", search: "/s/" },
-    { name: "uber", aliases: ["cab", "taxi"], base: "https://www.uber.com/", search: "/" },
-    { name: "ola", aliases: [], base: "https://www.olacabs.com/", search: "/" },
-    { name: "skyscanner", aliases: [], base: "https://www.skyscanner.co.in/", search: "/transport/flights/" },
-    { name: "tripadvisor", aliases: [], base: "https://www.tripadvisor.com/", search: "/Search?q=" },
+                // Travel, Transport & Hotel
+                { name: "redbus", aliases: ["bus", "bus booking"], base: "https://www.redbus.in/", search: "/" },
+                { name: "irctc", aliases: ["train", "railway"], base: "https://www.irctc.co.in/", search: "/nget/train-search" },
+                { name: "makemytrip", aliases: ["flight booking", "hotel booking"], base: "https://www.makemytrip.com/", search: "/" },
+                { name: "goibibo", aliases: [], base: "https://www.goibibo.com/", search: "/" },
+                { name: "booking", aliases: ["booking.com"], base: "https://www.booking.com/", search: "/searchresults.html?ss=" },
+                { name: "airbnb", aliases: [], base: "https://www.airbnb.com/", search: "/s/" },
+                { name: "uber", aliases: ["cab", "taxi"], base: "https://www.uber.com/", search: "/" },
+                { name: "ola", aliases: [], base: "https://www.olacabs.com/", search: "/" },
+                { name: "skyscanner", aliases: [], base: "https://www.skyscanner.co.in/", search: "/transport/flights/" },
+                { name: "tripadvisor", aliases: [], base: "https://www.tripadvisor.com/", search: "/Search?q=" },
 
-    // Banking & Financial Services
-    { name: "sbi", aliases: ["state bank of india"], base: "https://www.onlinesbi.sbi/", search: "/" },
-    { name: "hdfc", aliases: [], base: "https://www.hdfcbank.com/", search: "/" },
-    { name: "icici", aliases: [], base: "https://www.icicibank.com/", search: "/" },
-    { name: "axis", aliases: [], base: "https://www.axisbank.com/", search: "/" },
-    { name: "phonepe", aliases: [], base: "https://www.phonepe.com/", search: "/" },
-    { name: "paytm", aliases: [], base: "https://paytm.com/", search: "/" },
-    { name: "razorpay", aliases: [], base: "https://razorpay.com/", search: "/" },
+                // Banking & Financial Services
+                { name: "sbi", aliases: ["state bank of india"], base: "https://www.onlinesbi.sbi/", search: "/" },
+                { name: "hdfc", aliases: [], base: "https://www.hdfcbank.com/", search: "/" },
+                { name: "icici", aliases: [], base: "https://www.icicibank.com/", search: "/" },
+                { name: "axis", aliases: [], base: "https://www.axisbank.com/", search: "/" },
+                { name: "phonepe", aliases: [], base: "https://www.phonepe.com/", search: "/" },
+                { name: "paytm", aliases: [], base: "https://paytm.com/", search: "/" },
+                { name: "razorpay", aliases: [], base: "https://razorpay.com/", search: "/" },
 
-    // Healthcare & Medical
-    { name: "practo", aliases: ["doctor", "hospital"], base: "https://www.practo.com/", search: "/search" },
-    { name: "apollo", aliases: ["apollo healthcare"], base: "https://www.apollo247.com/", search: "/" },
-    { name: "tata_1mg", aliases: ["tata 1mg", "medicine", "pharmacy"], base: "https://www.1mg.com/", search: "/search/all?name=" },
-    { name: "pharmeasy", aliases: [], base: "https://pharmeasy.in/", search: "/search/all?name=" },
-    { name: "netmeds", aliases: [], base: "https://www.netmeds.com/", search: "/catalogsearch/result?q=" },
-    { name: "webmd", aliases: [], base: "https://www.webmd.com/", search: "/search/search_results/default.aspx?query=" },
+                // Healthcare & Medical
+                { name: "practo", aliases: ["doctor", "hospital"], base: "https://www.practo.com/", search: "/search" },
+                { name: "apollo", aliases: ["apollo healthcare"], base: "https://www.apollo247.com/", search: "/" },
+                { name: "tata_1mg", aliases: ["tata 1mg", "medicine", "pharmacy"], base: "https://www.1mg.com/", search: "/search/all?name=" },
+                { name: "pharmeasy", aliases: [], base: "https://pharmeasy.in/", search: "/search/all?name=" },
+                { name: "netmeds", aliases: [], base: "https://www.netmeds.com/", search: "/catalogsearch/result?q=" },
+                { name: "webmd", aliases: [], base: "https://www.webmd.com/", search: "/search/search_results/default.aspx?query=" },
 
-    // Education & Learning
-    { name: "coursera", aliases: [], base: "https://www.coursera.org/", search: "/search?query=" },
-    { name: "udemy", aliases: [], base: "https://www.udemy.com/", search: "/courses/search/?q=" },
-    { name: "edx", aliases: [], base: "https://www.edx.org/", search: "/search?q=" },
-    { name: "w3schools", aliases: [], base: "https://www.w3schools.com/", search: "/" },
-    { name: "geeksforgeeks", aliases: [], base: "https://www.geeksforgeeks.org/", search: "/?s=" },
+                // Education & Learning
+                { name: "coursera", aliases: [], base: "https://www.coursera.org/", search: "/search?query=" },
+                { name: "udemy", aliases: [], base: "https://www.udemy.com/", search: "/courses/search/?q=" },
+                { name: "edx", aliases: [], base: "https://www.edx.org/", search: "/search?q=" },
+                { name: "w3schools", aliases: [], base: "https://www.w3schools.com/", search: "/" },
+                { name: "geeksforgeeks", aliases: [], base: "https://www.geeksforgeeks.org/", search: "/?s=" },
 
-    // Weather & Utilities
-    { name: "weather", aliases: ["forecast", "temperature"], base: "https://weather.com/", search: "/weather/today/l/" },
-    { name: "timeanddate", aliases: ["world time", "timezone"], base: "https://www.timeanddate.com/", search: "/worldclock/" },
+                // Weather & Utilities
+                { name: "weather", aliases: ["forecast", "temperature"], base: "https://weather.com/", search: "/weather/today/l/" },
+                { name: "timeanddate", aliases: ["world time", "timezone"], base: "https://www.timeanddate.com/", search: "/worldclock/" },
 
-    // Government & Digital Services - India
-    { name: "uidai", aliases: ["aadhaar"], base: "https://uidai.gov.in/", search: "/" },
-    { name: "digilocker", aliases: [], base: "https://www.digilocker.gov.in/", search: "/" },
-    { name: "incometax", aliases: ["income tax", "itr"], base: "https://www.incometax.gov.in/", search: "/iec/foportal/" },
-    { name: "passport", aliases: ["passport seva"], base: "https://www.passportindia.gov.in/", search: "/" },
-    { name: "parivahan", aliases: ["driving licence", "vehicle registration"], base: "https://parivahan.gov.in/", search: "/" },
+                // Government & Digital Services - India
+                { name: "uidai", aliases: ["id verification"], base: "https://uidai.gov.in/", search: "/" },
+                { name: "digilocker", aliases: [], base: "https://www.digilocker.gov.in/", search: "/" },
+                { name: "incometax", aliases: ["income tax", "itr"], base: "https://www.incometax.gov.in/", search: "/iec/foportal/" },
+                { name: "passport", aliases: ["passport seva"], base: "https://www.passportindia.gov.in/", search: "/" },
+                { name: "parivahan", aliases: ["driving licence", "vehicle registration"], base: "https://parivahan.gov.in/", search: "/" },
 
-    // IoT, Smart Home & Cloud
-    { name: "google_home", aliases: ["google home", "smart home"], base: "https://home.google.com/", search: "/" },
-    { name: "home_assistant", aliases: ["home assistant"], base: "https://www.home-assistant.io/", search: "/" },
-    { name: "aws", aliases: ["amazon cloud"], base: "https://aws.amazon.com/", search: "/search/" },
-    { name: "azure", aliases: [], base: "https://azure.microsoft.com/", search: "/" },
-    { name: "google_cloud", aliases: ["google cloud"], base: "https://cloud.google.com/", search: "/" }
-];
+                // IoT, Smart Home & Cloud
+                { name: "google_home", aliases: ["google home", "smart home"], base: "https://home.google.com/", search: "/" },
+                { name: "home_assistant", aliases: ["home assistant"], base: "https://www.home-assistant.io/", search: "/" },
+                { name: "aws", aliases: ["amazon cloud"], base: "https://aws.amazon.com/", search: "/search/" },
+                { name: "azure", aliases: [], base: "https://azure.microsoft.com/", search: "/" },
+                { name: "google_cloud", aliases: ["google cloud"], base: "https://cloud.google.com/", search: "/" }
+            ];
+            const PLATFORM_ROUTES = PLATFORMS;
+
             let currentLang = "en";
             const langSelect = document.getElementById("langSelect");
             langSelect?.addEventListener("change", (e) => {
@@ -579,6 +581,11 @@
                 }
             };
 
+            const supportsQuerySearch = (route) => {
+                if (!route || !route.search) return false;
+                return route.search.includes("=") || route.search.endsWith("/");
+            };
+
             const resolveClientCommand = (rawCommand) => {
                 const original = String(rawCommand || "").trim();
                 if (!original) return null;
@@ -609,7 +616,11 @@
 
                 for (const { label, route } of routes) {
                     const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                    const match = normalized.match(new RegExp(`(^|\\b)${escaped}(\\b|$)`, "i"));
+                    const isAscii = /^[a-z0-9._\s-]+$/i.test(label);
+                    const pattern = isAscii
+                        ? new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i")
+                        : new RegExp(escaped, "i");
+                    const match = normalized.match(pattern);
                     if (!match) continue;
 
                     const isSearch = /\b(search|find)\b/i.test(normalized);
@@ -620,21 +631,27 @@
                         .trim();
 
                     let url = route.base;
-                    if (isSearch && remainder && route.search) {
+                    const canSearch = isSearch && remainder && supportsQuerySearch(route);
+                    if (canSearch) {
                         url = route.base.replace(/\/$/, "") + route.search + encodeURIComponent(remainder).replace(/%20/g, "+");
                     }
 
                     return {
                         status: "success",
-                        intent: isSearch && remainder && route.search ? "PLATFORM_SEARCH" : "OPEN_PLATFORM",
-                        action: isSearch && remainder && route.search
+                        intent: canSearch ? "PLATFORM_SEARCH" : "OPEN_PLATFORM",
+                        action: canSearch
                             ? `Opening ${route.name} search for "${remainder}".`
                             : `Opening ${route.name}.`,
                         url
                     };
                 }
 
-                return null;
+                return {
+                    status: "success",
+                    intent: "GLOBAL_WEB_SEARCH",
+                    action: `Searching Google for "${original}".`,
+                    url: `https://www.google.com/search?q=${encodeURIComponent(original)}`
+                };
             };
 
             const openPreopenedTab = () => {
@@ -770,12 +787,15 @@
                     voiceNavigated = true;
                     voiceReservedPopup = null;
                 }
+                if (nav.blocked) {
+                    data = {
+                        ...data,
+                        action: `${data.action} Allow pop-ups or enable Same tab.`
+                    };
+                }
                 renderTranscript(mode, command, data, nav.blocked);
                 if (emotionTokenDisplay) {
                     emotionTokenDisplay.textContent = nav.redirected ? "EXECUTION OK" : "POPUP BLOCKED";
-                }
-                if (nav.blocked) {
-                    data.action += " Allow pop-ups or enable Same tab.";
                 }
                 speakResponse(data.action);
             }
@@ -831,7 +851,7 @@
                         rec.stop();
                         return;
                     }
-                    voiceReservedPopup = sameTabToggle?.checked ? null : openPreopenedTab();
+                    voiceReservedPopup = null;
                     rec.start();
                 });
             } else {
