@@ -548,12 +548,12 @@
             // CLIENT-SIDE NETWORK, APP & SEARCH ROUTER
             // ==========================================
            const enc = (v) => encodeURIComponent(String(v || "").trim());
-const slug = (v) =>
-    String(v || "")
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+           const slug = (v) =>
+           String(v || "")
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
 
 const PLATFORM_ROUTES = {
     amazon:        { label: "Amazon India",  home: "https://www.amazon.in",                   search: (q) => `https://www.amazon.in/s?k=${enc(q)}`,                   aliases: ["shopping", "amazon india"] },
