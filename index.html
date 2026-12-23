@@ -547,349 +547,419 @@
             // ==========================================
             // CLIENT-SIDE NETWORK, APP & SEARCH ROUTER
             // ==========================================
-            const enc = (v) => encodeURIComponent(v.trim());
-            const slug = (v) => v.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+           const enc = (v) => encodeURIComponent(String(v || "").trim());
+const slug = (v) =>
+    String(v || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
 
-            const ROUTE_REGISTRY = [
-                { keys: ["linkedin", "லிங்க்டுஇன்", "लिंक्डइन", "ಲಿಂಕ್ಡ್‌ಇನ್"], home: "https://www.linkedin.com", search: q => `https://www.linkedin.com/search/results/all/?keywords=${enc(q)}`, label: "LinkedIn" },
-                { keys: ["github", "கிட்ஹப்", "गिटहब"], home: "https://github.com", search: q => `https://github.com/search?q=${enc(q)}`, label: "GitHub" },
-                { keys: ["x", "twitter", "டுவிட்டர்", "ट्विटर"], home: "https://x.com", search: q => `https://x.com/search?q=${enc(q)}`, label: "X" },
-                { keys: ["instagram", "insta", "இன்ஸ்டாகிராம்", "इंस्टाग्राम"], home: "https://www.instagram.com", search: null, label: "Instagram" },
-                { keys: ["reddit", "ரெடிட்", "रेडिट"], home: "https://www.reddit.com", search: q => `https://www.reddit.com/search/?q=${enc(q)}`, label: "Reddit" },
-                { keys: ["whatsapp", "வாட்ஸ்அப்", "व्हाट्सएप"], home: "https://web.whatsapp.com", search: null, label: "WhatsApp Web" },
+const PLATFORM_ROUTES = {
+    amazon:        { label: "Amazon India",  home: "https://www.amazon.in",                   search: (q) => `https://www.amazon.in/s?k=${enc(q)}`,                   aliases: ["shopping", "amazon india"] },
+    flipkart:      { label: "Flipkart",      home: "https://www.flipkart.com",                search: (q) => `https://www.flipkart.com/search?q=${enc(q)}`,            aliases: [] },
+    myntra:        { label: "Myntra",        home: "https://www.myntra.com",                  search: (q) => `https://www.myntra.com/${slug(q)}`,                    aliases: ["fashion", "clothes"] },
+    meesho:        { label: "Meesho",        home: "https://www.meesho.com",                  search: (q) => `https://www.meesho.com/search?q=${enc(q)}`,              aliases: [] },
+    zomato:        { label: "Zomato",        home: "https://www.zomato.com",                  search: (q) => `https://www.zomato.com/india?q=${enc(q)}`,              aliases: ["food", "biryani"] },
+    swiggy:        { label: "Swiggy",        home: "https://www.swiggy.com",                  search: (q) => `https://www.swiggy.com/search?query=${enc(q)}`,          aliases: [] },
+    blinkit:       { label: "Blinkit",       home: "https://blinkit.com",                     search: (q) => `https://blinkit.com/s/?q=${enc(q)}`,                  aliases: ["groceries"] },
+    gmail:         { label: "Gmail",         home: "https://mail.google.com/mail/u/0/#inbox", search: (q) => `https://mail.google.com/mail/u/0/#search/${enc(q)}`,    aliases: ["mail", "email", "inbox", "gmail account", "my gmail"] },
+    youtube:       { label: "YouTube",       home: "https://www.youtube.com",                 search: (q) => `https://www.youtube.com/results?search_query=${enc(q)}`, aliases: ["video", "videos", "song", "songs", "music"] },
+    spotify:       { label: "Spotify",       home: "https://open.spotify.com",                search: (q) => `https://open.spotify.com/search/${enc(q)}`,             aliases: ["podcasts"] },
+    maps:          { label: "Google Maps",   home: "https://www.google.com/maps",             search: (q) => `https://www.google.com/maps/search/${enc(q)}`,        aliases: ["google maps", "directions", "navigation"] },
+    drive:         { label: "Google Drive",  home: "https://drive.google.com",                search: (q) => `https://drive.google.com/drive/search?q=${enc(q)}`,       aliases: ["google drive", "docs", "files"] },
+    news:          { label: "Google News",   home: "https://news.google.com",                 search: (q) => `https://news.google.com/search?q=${enc(q)}`,            aliases: ["world news", "global news", "breaking news", "latest news", "current affairs"] },
+    github:        { label: "GitHub",        home: "https://github.com",                      search: (q) => `https://github.com/search?q=${enc(q)}`,                 aliases: ["repos", "repositories"] },
+    linkedin:      { label: "LinkedIn",      home: "https://www.linkedin.com",                search: (q) => `https://www.linkedin.com/search/results/all/?keywords=${enc(q)}`, aliases: ["jobs"] },
+    stackoverflow: { label: "StackOverflow", home: "https://stackoverflow.com",               search: (q) => `https://stackoverflow.com/search?q=${enc(q)}`,         aliases: ["stack overflow"] },
+    reddit:        { label: "Reddit",        home: "https://www.reddit.com",                  search: (q) => `https://www.reddit.com/search/?q=${enc(q)}`,              aliases: [] },
+    wikipedia:     { label: "Wikipedia",     home: "https://en.wikipedia.org",                search: (q) => `https://en.wikipedia.org/wiki/Special:Search?search=${enc(q)}`, aliases: ["wiki"] },
+    whatsapp:      { label: "WhatsApp Web",  home: "https://web.whatsapp.com",                search: null,                                                         aliases: ["whatsapp web", "chats"] },
+    x:             { label: "X",             home: "https://x.com",                           search: (q) => `https://x.com/search?q=${enc(q)}`,                      aliases: ["twitter"] },
+    instagram:     { label: "Instagram",     home: "https://www.instagram.com",               search: (q) => `https://www.instagram.com/explore/search/keyword/?q=${enc(q)}`, aliases: ["insta", "reels"] },
+    google:        { label: "Google",        home: "https://www.google.com",                  search: (q) => `https://www.google.com/search?q=${enc(q)}`,             aliases: ["search engine"] },
+};
 
-                { keys: ["amazon", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], home: "https://www.amazon.in", search: q => `https://www.amazon.in/s?k=${enc(q)}`, label: "Amazon India" },
-                { keys: ["flipkart", "பிளிப்கார்ட்", "फ्लिपकार्ट"], home: "https://www.flipkart.com", search: q => `https://www.flipkart.com/search?q=${enc(q)}`, label: "Flipkart" },
-                { keys: ["meesho", "மீஷோ", "मीशो"], home: "https://www.meesho.com", search: q => `https://www.meesho.com/search?q=${enc(q)}`, label: "Meesho" },
-                { keys: ["myntra", "மிந்த்ரா", "मिंत्रा"], home: "https://www.myntra.com", search: q => `https://www.myntra.com/${slug(q)}`, label: "Myntra" },
-                { keys: ["zomato", "சொமேட்டோ", "ज़ोमैटो"], home: "https://www.zomato.com", search: q => `https://www.zomato.com/india?q=${enc(q)}`, label: "Zomato" },
-                { keys: ["swiggy", "ஸ்விகி", "स्विगी"], home: "https://www.swiggy.com", search: q => `https://www.swiggy.com/search?query=${enc(q)}`, label: "Swiggy" },
-                { keys: ["blinkit", "பிளிங்கிட்", "ब्लिंकिट"], home: "https://blinkit.com", search: q => `https://blinkit.com/s/?q=${enc(q)}`, label: "Blinkit" },
+function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
-                { keys: ["youtube", "video", "song", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], home: "https://www.youtube.com", search: q => `https://www.youtube.com/results?search_query=${enc(q)}`, label: "YouTube" },
-                { keys: ["spotify", "ஸ்பாடிஃபை", "स्पॉटिफाई"], home: "https://open.spotify.com", search: q => `https://open.spotify.com/search/${enc(q)}`, label: "Spotify" },
-                { keys: ["gmail", "mail", "email", "ஜிமெயில்", "जीमेल"], home: "https://mail.google.com", search: q => `https://mail.google.com/mail/u/0/#search/${enc(q)}`, label: "Gmail" },
-                { keys: ["maps", "directions", "மேப்ஸ்", "मैप्स"], home: "https://www.google.com/maps", search: q => `https://www.google.com/maps/search/${enc(q)}`, label: "Google Maps" },
-                { keys: ["drive", "docs", "டிரைவ்", "ड्राइव"], home: "https://drive.google.com", search: q => `https://drive.google.com/drive/search?q=${enc(q)}`, label: "Google Drive" },
-            ];
+function extractQuery(raw, matchedKey = "") {
+    let cleaned = String(raw || "")
+        .replace(/^(open|launch|go to|visit|start|show|search|find|play|look up)\s+/i, "");
 
-            function extractQuery(raw, matchedKey) {
-                const pattern = matchedKey ? new RegExp(`\\b${matchedKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i") : null;
-                let cleaned = raw
-                    .replace(/^(open|launch|go to|search|find|play|show|look up)\s+/i, "");
-                if (pattern) cleaned = cleaned.replace(pattern, "");
-                return cleaned
-                    .replace(/\b(for|on|in|about)\b/gi, " ")
-                    .replace(/\s+/g, " ")
-                    .trim();
+    if (matchedKey) {
+        const re = new RegExp(`(^|[^a-z0-9])${escapeRegExp(matchedKey)}([^a-z0-9]|$)`, "ig");
+        cleaned = cleaned.replace(re, " ");
+    }
+
+    return cleaned
+        .replace(/\b(please|my|the|a|an|account|app|application|website|for|on|in|about)\b/gi, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+function resolveRoute(rawCommand) {
+    const trimmed = String(rawCommand || "").trim();
+    if (!trimmed) {
+        return { status: "error", intent: "EMPTY", action: "Empty command", url: "https://www.google.com" };
+    }
+
+    if (/^https?:\/\//i.test(trimmed)) {
+        return { status: "success", intent: "DIRECT_URL", action: `Redirecting to ${trimmed}`, url: trimmed };
+    }
+
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,}(\/.*)?$/i.test(trimmed) && !trimmed.includes(" ")) {
+        const url = `https://${trimmed}`;
+        return { status: "success", intent: "DIRECT_DOMAIN", action: `Redirecting to ${url}`, url };
+    }
+
+    const lower = trimmed.toLowerCase();
+    let bestMatch = null;
+
+    for (const [key, cfg] of Object.entries(PLATFORM_ROUTES)) {
+        const names = [key, ...(cfg.aliases || [])];
+        for (const name of names) {
+            const re = new RegExp(`(^|[^a-z0-9])${escapeRegExp(name)}([^a-z0-9]|$)`, "i");
+            if (!re.test(lower)) continue;
+
+            const isExactKey = name.toLowerCase() === key.toLowerCase();
+            if (
+                !bestMatch ||
+                name.length > bestMatch.name.length ||
+                (name.length === bestMatch.name.length && isExactKey && !bestMatch.isExactKey)
+            ) {
+                bestMatch = { key, name, cfg, isExactKey };
             }
+        }
+    }
 
-            function resolveRoute(rawCommand) {
-                const trimmed = rawCommand.trim();
-                const lower = trimmed.toLowerCase();
+    if (bestMatch) {
+        const query = extractQuery(trimmed, bestMatch.name);
+        const hasSearchIntent = /\b(search|find|play|look up)\b/i.test(lower) && query.length > 0;
+        const url = hasSearchIntent && bestMatch.cfg.search ? bestMatch.cfg.search(query) : bestMatch.cfg.home;
 
-                if (/^https?:\/\//i.test(trimmed)) {
-                    return { status: "success", intent: "DIRECT_URL", action: `Redirecting to ${trimmed}`, url: trimmed };
-                }
-                if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(trimmed) && !trimmed.includes(" ")) {
-                    const url = `https://${trimmed}`;
-                    return { status: "success", intent: "DIRECT_DOMAIN", action: `Redirecting to ${url}`, url };
-                }
+        return {
+            status: "success",
+            intent: hasSearchIntent ? `SEARCH_${bestMatch.key.toUpperCase()}` : `OPEN_${bestMatch.key.toUpperCase()}`,
+            action: hasSearchIntent
+                ? `Searching ${bestMatch.cfg.label} for "${query}"`
+                : `Opening ${bestMatch.cfg.label}`,
+            url,
+        };
+    }
 
-                for (const entry of ROUTE_REGISTRY) {
-                    const hit = entry.keys.find(k => new RegExp(`(^|\\b| )${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|\\b| )`, "i").test(lower));
-                    if (hit) {
-                        const query = extractQuery(trimmed, hit);
-                        const hasSearchVerb = /\b(search|find|play|for|look up)\b/i.test(lower);
-                        const url = (query && hasSearchVerb && entry.search) ? entry.search(query) : entry.home;
-                        return {
-                            status: "success",
-                            intent: `ROUTE_${entry.label.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`,
-                            action: query && hasSearchVerb && entry.search
-                                ? `Searching ${entry.label} for "${query}"`
-                                : `Opening ${entry.label}`,
-                            url
-                        };
-                    }
-                }
+    const fallbackQuery = extractQuery(trimmed, "");
+    if (!fallbackQuery) {
+        return { status: "success", intent: "OPEN_GOOGLE", action: "Opening Google", url: "https://www.google.com" };
+    }
 
-                const q = extractQuery(trimmed, "");
-                return {
-                    status: "success",
-                    intent: "GLOBAL_SEARCH",
-                    action: `Searching Google for "${q || trimmed}"`,
-                    url: `https://www.google.com/search?q=${enc(q || trimmed)}`
-                };
+    return {
+        status: "success",
+        intent: "GLOBAL_SEARCH",
+        action: `Searching Google for "${fallbackQuery}"`,
+        url: `https://www.google.com/search?q=${enc(fallbackQuery)}`,
+    };
+}
+
+function isSafeHttpUrl(url) {
+    try {
+        const parsed = new URL(url);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+    } catch {
+        return false;
+    }
+}
+
+function openPreopenedTab() {
+    if (sameTabToggle && sameTabToggle.checked) return null;
+    const popup = window.open("", "_blank");
+    if (popup) {
+        try {
+            popup.opener = null;
+        } catch {}
+    }
+    return popup;
+}
+
+function closePreopenedTab(popup) {
+    if (popup && !popup.closed) {
+        try {
+            popup.close();
+        } catch {}
+    }
+}
+
+function navigateToUrl(url, preopenedPopup = null) {
+    if (!url || !isSafeHttpUrl(url)) {
+        closePreopenedTab(preopenedPopup);
+        return { redirected: false, blocked: false };
+    }
+
+    if (sameTabToggle && sameTabToggle.checked) {
+        window.location.assign(url);
+        return { redirected: true, blocked: false };
+    }
+
+    if (preopenedPopup && !preopenedPopup.closed) {
+        preopenedPopup.location.replace(url);
+        return { redirected: true, blocked: false };
+    }
+
+    const win = window.open(url, "_blank", "noopener,noreferrer");
+    if (win) return { redirected: true, blocked: false };
+    return { redirected: false, blocked: true };
+}
+
+async function processPipelineCommand(command, mode = "VOICE", preopenedPopup = null) {
+    updatePipelineVisual(0, `${mode} INPUT READY`);
+    updatePipelineVisual(1, "TRANSCRIBING & TOKENIZING");
+    updatePipelineVisual(2, "AI INTENT EVALUATION");
+
+    if (voiceStatusText) voiceStatusText.textContent = "Processing command intent...";
+    if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
+
+    updatePipelineVisual(3, "DISPATCHING AUTOMATION");
+
+    const fallback = resolveRoute(command);
+    let data = fallback;
+
+    try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1800);
+        const response = await fetch(`${BACKEND_URL}/api/command`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ command, lang: currentLang, mode }),
+            signal: controller.signal,
+        });
+        clearTimeout(timer);
+
+        if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
+        const backendData = await response.json();
+        setBackendBadge(true);
+
+        data = {
+            status: backendData.status || fallback.status,
+            intent: backendData.intent || fallback.intent,
+            action: backendData.action || fallback.action,
+            url: isSafeHttpUrl(backendData.url) ? backendData.url : fallback.url,
+        };
+    } catch {
+        setBackendBadge(false);
+    }
+
+    const nav = navigateToUrl(data.url, preopenedPopup);
+
+    voiceTranscript.innerHTML = `
+        <div class="text-neonBlue">Incoming Command [${mode}]: ${escapeHtml(command)}</div>
+        <div class="text-neonPurple mt-1">Intent Category: ${escapeHtml(data.intent || "Dynamic Action Dispatch")}</div>
+        <div class="text-neonGreen mt-2">Execution Response: ${escapeHtml(data.action || "Opening target application...")}</div>
+        ${nav.blocked ? `<div class="text-neonAmber mt-1 text-xs">Popup blocked by browser — click the link below.</div>` : ""}
+    `;
+
+    if (emotionTokenDisplay) {
+        emotionTokenDisplay.textContent = (data.status || "EXECUTION OK").toUpperCase();
+    }
+
+    speakResponse(data.action || "Opening target application.");
+
+    if (data.url && isSafeHttpUrl(data.url)) {
+        const link = document.createElement("a");
+        link.href = data.url;
+        link.target = sameTabToggle && sameTabToggle.checked ? "_self" : "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `Open Action Link: ${data.url}`;
+        link.className = "block mt-3 text-neonBlue underline text-xs font-mono hover:text-white";
+        voiceTranscript.appendChild(link);
+    }
+}
+
+textCommandForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const cmd = textCommandInput.value.trim();
+    if (!cmd) return;
+    const popup = openPreopenedTab();
+    processPipelineCommand(cmd, "TEXT", popup);
+    textCommandInput.value = "";
+});
+
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => {
+        isListening = true;
+        if (voiceStatusDot) voiceStatusDot.className = "w-3 h-3 rounded-full bg-neonGreen animate-ping";
+        if (voiceStatusText) voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusActive;
+        if (voiceModuleStatus) {
+            voiceModuleStatus.textContent = "LISTENING";
+            voiceModuleStatus.className = "self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-neonGreen border border-emerald-500/40";
+        }
+        document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextStop;
+        updatePipelineVisual(0, "RECORDING AUDIO...");
+    };
+
+    recognition.onresult = (event) => {
+        const transcriptText = event.results[0][0].transcript;
+        processPipelineCommand(transcriptText, "VOICE", null);
+    };
+
+    recognition.onerror = (event) => {
+        console.warn("Speech recognition error:", event.error);
+        updatePipelineVisual(1, "SPEECH ERROR", true);
+    };
+
+    recognition.onend = () => {
+        isListening = false;
+        if (voiceStatusDot) voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500";
+        if (voiceStatusText) voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusOffline;
+        if (voiceModuleStatus) {
+            voiceModuleStatus.textContent = "STANDBY";
+            voiceModuleStatus.className = "self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-neonGreen border border-emerald-500/20";
+        }
+        document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextInit;
+    };
+
+    btnVoiceTrigger.addEventListener("click", () => {
+        recognition.lang = languageCodes[currentLang] || "en-IN";
+        if (isListening) {
+            recognition.stop();
+        } else {
+            try {
+                recognition.start();
+            } catch (e) {
+                console.error(e);
             }
+        }
+    });
+} else {
+    btnVoiceTrigger.addEventListener("click", () => {
+        const manualCmd = prompt("Enter command for Cognitive AI Matrix:", "Open Amazon");
+        if (!manualCmd) return;
+        const popup = openPreopenedTab();
+        processPipelineCommand(manualCmd, "TEXT_PROMPT", popup);
+    });
+}
 
-            function isSafeHttpUrl(url) {
-                try {
-                    const parsed = new URL(url);
-                    return parsed.protocol === "https:" || parsed.protocol === "http:";
-                } catch {
-                    return false;
-                }
-            }
+// Background Telemetry & Canvas Waves Animation Loop
+const eqBars = document.querySelectorAll(".eq-bar");
+const liveDecibel = document.getElementById("liveDecibel");
+const liveSampleRate = document.getElementById("liveSampleRate");
 
-            function openPreopenedTab() {
-                if (sameTabToggle && sameTabToggle.checked) return null;
-                const popup = window.open("", "_blank");
-                if (popup) {
-                    try { popup.opener = null; } catch {}
-                }
-                return popup;
-            }
+const barCalm = document.getElementById("barCalm");
+const txtCalm = document.getElementById("txtCalm");
+const barFriction = document.getElementById("barFriction");
+const txtFriction = document.getElementById("txtFriction");
+const barLoad = document.getElementById("barLoad");
+const txtLoad = document.getElementById("txtLoad");
 
-            function navigateToUrl(url, preopenedPopup = null) {
-                if (!url || !isSafeHttpUrl(url)) return { redirected: false, blocked: false };
-                if (sameTabToggle && sameTabToggle.checked) {
-                    window.location.assign(url);
-                    return { redirected: true, blocked: false };
-                }
-                if (preopenedPopup && !preopenedPopup.closed) {
-                    preopenedPopup.location.replace(url);
-                    return { redirected: true, blocked: false };
-                }
-                const win = window.open(url, "_blank", "noopener,noreferrer");
-                if (win) return { redirected: true, blocked: false };
-                return { redirected: false, blocked: true };
-            }
+const neuralBar = document.getElementById("neuralBar");
+const valNeuralVelocity = document.getElementById("valNeuralVelocity");
+const valNeuralIndex = document.getElementById("valNeuralIndex");
+const valNeuralActive = document.getElementById("valNeuralActive");
 
-            async function processPipelineCommand(command, mode = "VOICE", preopenedPopup = null) {
-                updatePipelineVisual(0, `${mode} INPUT READY`);
-                updatePipelineVisual(1, "TRANSCRIBING & TOKENIZING");
-                updatePipelineVisual(2, "AI INTENT EVALUATION");
-                if (voiceStatusText) voiceStatusText.textContent = "Processing command intent...";
-                if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
+const analyticsBar = document.getElementById("analyticsBar");
+const valVisionFPS = document.getElementById("valVisionFPS");
+const valVisionAccuracy = document.getElementById("valVisionAccuracy");
+const valVisionTracking = document.getElementById("valVisionTracking");
 
-                updatePipelineVisual(3, "DISPATCHING AUTOMATION");
+const automationBar = document.getElementById("automationBar");
+const valRobotTasks = document.getElementById("valRobotTasks");
+const valRobotLoad = document.getElementById("valRobotLoad");
+const valRobotFlow = document.getElementById("valRobotFlow");
 
-                const fallback = resolveRoute(command);
-                let data = fallback;
+const neuralCtx = document.getElementById("neuralCanvas")?.getContext("2d");
+const analyticsCtx = document.getElementById("analyticsCanvas")?.getContext("2d");
+const automationCtx = document.getElementById("automationCanvas")?.getContext("2d");
 
-                try {
-                    const controller = new AbortController();
-                    const timer = setTimeout(() => controller.abort(), 1800);
-                    const response = await fetch(`${BACKEND_URL}/api/command`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ command, lang: currentLang, mode }),
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
+let step = 0;
 
-                    if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
-                    const backendData = await response.json();
-                    setBackendBadge(true);
-                    data = {
-                        status: backendData.status || fallback.status,
-                        intent: backendData.intent || fallback.intent,
-                        action: backendData.action || fallback.action,
-                        url: isSafeHttpUrl(backendData.url) ? backendData.url : fallback.url
-                    };
-                } catch {
-                    setBackendBadge(false);
-                    if (preopenedPopup && !preopenedPopup.closed) {
-                        // Close blank tab if we're falling back to a direct link or user toggle
-                    }
-                }
+function drawWave(ctx, color) {
+    if (!ctx) return;
+    const width = ctx.canvas.width;
+    const height = ctx.canvas.height;
+    ctx.clearRect(0, 0, width, height);
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    for (let x = 0; x < width; x++) {
+        const y = height / 2 + Math.sin(x * 0.04 + step) * (height / 4) * Math.sin(step * 0.5);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+}
 
-                const nav = navigateToUrl(data.url, preopenedPopup);
+setInterval(() => {
+    step += 0.15;
 
-                voiceTranscript.innerHTML = `
-                    <div class="text-neonBlue">Incoming Command [${mode}]: ${escapeHtml(command)}</div>
-                    <div class="text-neonPurple mt-1">Intent Category: ${escapeHtml(data.intent || "Dynamic Action Dispatch")}</div>
-                    <div class="text-neonGreen mt-2">Execution Response: ${escapeHtml(data.action || "Opening target application...")}</div>
-                    ${nav.blocked ? `<div class="text-neonAmber mt-1 text-xs">Popup blocked by browser — click the link below.</div>` : ""}
-                `;
+    eqBars.forEach((bar) => {
+        const h = isListening ? Math.floor(Math.random() * 85) + 15 : Math.floor(Math.random() * 20) + 5;
+        bar.style.height = `${h}%`;
+    });
 
-                if (emotionTokenDisplay) {
-                    emotionTokenDisplay.textContent = (data.status || "EXECUTION OK").toUpperCase();
-                }
+    const dbVal = isListening ? -(Math.random() * 15 + 2).toFixed(1) : -(Math.random() * 30 + 35).toFixed(1);
+    if (liveDecibel) liveDecibel.textContent = `${dbVal} dB`;
+    if (liveSampleRate) liveSampleRate.textContent = `${(44.1 + Math.random() * 0.4).toFixed(1)} kHz`;
 
-                speakResponse(data.action || "Opening target application.");
+    const calmVal = Math.floor(75 + Math.random() * 20);
+    const frictionVal = Math.floor(5 + Math.random() * 15);
+    const loadVal = Math.floor(40 + Math.random() * 45);
 
-                if (data.url && isSafeHttpUrl(data.url)) {
-                    const link = document.createElement("a");
-                    link.href = data.url;
-                    link.target = sameTabToggle && sameTabToggle.checked ? "_self" : "_blank";
-                    link.rel = "noopener noreferrer";
-                    link.textContent = `Open Action Link: ${data.url}`;
-                    link.className = "block mt-3 text-neonBlue underline text-xs font-mono hover:text-white";
-                    voiceTranscript.appendChild(link);
-                }
-            }
+    if (barCalm) barCalm.style.width = `${calmVal}%`;
+    if (txtCalm) txtCalm.textContent = `${calmVal}%`;
+    if (barFriction) barFriction.style.width = `${frictionVal}%`;
+    if (txtFriction) txtFriction.textContent = `${frictionVal}%`;
+    if (barLoad) barLoad.style.width = `${loadVal}%`;
+    if (txtLoad) txtLoad.textContent = `${loadVal}%`;
 
-            textCommandForm.addEventListener("submit", (e) => {
-                e.preventDefault();
-                const cmd = textCommandInput.value.trim();
-                if (cmd) {
-                    const popup = openPreopenedTab();
-                    processPipelineCommand(cmd, "TEXT", popup);
-                    textCommandInput.value = "";
-                }
-            });
+    const nVel = Math.floor(82 + Math.random() * 15);
+    const nInd = Math.floor(90 + Math.random() * 9);
+    const nAct = Math.floor(65 + Math.random() * 30);
+    if (neuralBar) neuralBar.style.width = `${nVel}%`;
+    if (valNeuralVelocity) valNeuralVelocity.textContent = `${nVel}%`;
+    if (valNeuralIndex) valNeuralIndex.textContent = `${nInd}%`;
+    if (valNeuralActive) valNeuralActive.textContent = `${nAct}%`;
 
-            if (SpeechRecognition) {
-                recognition = new SpeechRecognition();
-                recognition.continuous = false;
-                recognition.interimResults = false;
+    const vFps = Math.floor(58 + Math.random() * 5);
+    const vAcc = Math.floor(94 + Math.random() * 5);
+    const vTrk = Math.floor(88 + Math.random() * 11);
+    if (analyticsBar) analyticsBar.style.width = `${vAcc}%`;
+    if (valVisionFPS) valVisionFPS.textContent = `${vFps} FPS`;
+    if (valVisionAccuracy) valVisionAccuracy.textContent = `${vAcc}%`;
+    if (valVisionTracking) valVisionTracking.textContent = `${vTrk}%`;
 
-                recognition.onstart = () => {
-                    isListening = true;
-                    if (voiceStatusDot) voiceStatusDot.className = "w-3 h-3 rounded-full bg-neonGreen animate-ping";
-                    if (voiceStatusText) voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusActive;
-                    if (voiceModuleStatus) {
-                        voiceModuleStatus.textContent = "LISTENING";
-                        voiceModuleStatus.className = "self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-neonGreen border border-emerald-500/40";
-                    }
-                    document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextStop;
-                    updatePipelineVisual(0, "RECORDING AUDIO...");
-                };
+    const rTasks = Math.floor(91 + Math.random() * 8);
+    const rLoad = Math.floor(45 + Math.random() * 35);
+    const rFlow = Math.floor(85 + Math.random() * 14);
+    if (automationBar) automationBar.style.width = `${rFlow}%`;
+    if (valRobotTasks) valRobotTasks.textContent = `${rTasks}%`;
+    if (valRobotLoad) valRobotLoad.textContent = `${rLoad}%`;
+    if (valRobotFlow) valRobotFlow.textContent = `${rFlow}%`;
 
-                recognition.onresult = (event) => {
-                    const transcriptText = event.results[0][0].transcript;
-                    // Voice callbacks are outside a direct click gesture; render link + try redirect
-                    processPipelineCommand(transcriptText, "VOICE", null);
-                };
+  function syncCanvasSize(ctx) {
+    if (!ctx) return;
+    const canvas = ctx.canvas;
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.floor(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.floor(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+    }
+}
 
-                recognition.onerror = (event) => {
-                    console.warn("Speech recognition error:", event.error);
-                    updatePipelineVisual(1, "SPEECH ERROR", true);
-                };
+// ... inside setInterval(..., 120):
+    syncCanvasSize(neuralCtx);
+    syncCanvasSize(analyticsCtx);
+    syncCanvasSize(automationCtx);
 
-                recognition.onend = () => {
-                    isListening = false;
-                    if (voiceStatusDot) voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500";
-                    if (voiceStatusText) voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusOffline;
-                    if (voiceModuleStatus) {
-                        voiceModuleStatus.textContent = "STANDBY";
-                        voiceModuleStatus.className = "self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-neonGreen border border-emerald-500/20";
-                    }
-                    document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextInit;
-                };
-
-                btnVoiceTrigger.addEventListener("click", () => {
-                    recognition.lang = languageCodes[currentLang] || "en-IN";
-                    if (isListening) {
-                        recognition.stop();
-                    } else {
-                        try {
-                            recognition.start();
-                        } catch (e) {
-                            console.error(e);
-                        }
-                    }
-                });
-            } else {
-                btnVoiceTrigger.addEventListener("click", () => {
-                    const manualCmd = prompt("Enter command for Cognitive AI Matrix:", "Open Amazon");
-                    if (manualCmd) {
-                        const popup = openPreopenedTab();
-                        processPipelineCommand(manualCmd, "TEXT_PROMPT", popup);
-                    }
-                });
-            }
-
-            // Background Telemetry & Canvas Waves Animation Loop
-            const eqBars = document.querySelectorAll('.eq-bar');
-            const liveDecibel = document.getElementById("liveDecibel");
-            const liveSampleRate = document.getElementById("liveSampleRate");
-
-            const barCalm = document.getElementById("barCalm");
-            const txtCalm = document.getElementById("txtCalm");
-            const barFriction = document.getElementById("barFriction");
-            const txtFriction = document.getElementById("txtFriction");
-            const barLoad = document.getElementById("barLoad");
-            const txtLoad = document.getElementById("txtLoad");
-
-            const neuralBar = document.getElementById("neuralBar");
-            const valNeuralVelocity = document.getElementById("valNeuralVelocity");
-            const valNeuralIndex = document.getElementById("valNeuralIndex");
-            const valNeuralActive = document.getElementById("valNeuralActive");
-
-            const analyticsBar = document.getElementById("analyticsBar");
-            const valVisionFPS = document.getElementById("valVisionFPS");
-            const valVisionAccuracy = document.getElementById("valVisionAccuracy");
-            const valVisionTracking = document.getElementById("valVisionTracking");
-
-            const automationBar = document.getElementById("automationBar");
-            const valRobotTasks = document.getElementById("valRobotTasks");
-            const valRobotLoad = document.getElementById("valRobotLoad");
-            const valRobotFlow = document.getElementById("valRobotFlow");
-
-            const neuralCtx = document.getElementById("neuralCanvas")?.getContext("2d");
-            const analyticsCtx = document.getElementById("analyticsCanvas")?.getContext("2d");
-            const automationCtx = document.getElementById("automationCanvas")?.getContext("2d");
-
-            let step = 0;
-            function drawWave(ctx, color) {
-                if (!ctx) return;
-                const width = ctx.canvas.width;
-                const height = ctx.canvas.height;
-                ctx.clearRect(0, 0, width, height);
-                ctx.beginPath();
-                ctx.strokeStyle = color;
-                ctx.lineWidth = 2;
-                for (let x = 0; x < width; x++) {
-                    let y = (height / 2) + Math.sin(x * 0.04 + step) * (height / 4) * Math.sin(step * 0.5);
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-            }
-
-            setInterval(() => {
-                step += 0.15;
-
-                eqBars.forEach((bar) => {
-                    const h = isListening ? Math.floor(Math.random() * 85) + 15 : Math.floor(Math.random() * 20) + 5;
-                    bar.style.height = h + "%";
-                });
-
-                const dbVal = isListening ? -(Math.random() * 15 + 2).toFixed(1) : -(Math.random() * 30 + 35).toFixed(1);
-                if (liveDecibel) liveDecibel.textContent = dbVal + " dB";
-                if (liveSampleRate) liveSampleRate.textContent = (44.1 + Math.random() * 0.4).toFixed(1) + " kHz";
-
-                const calmVal = Math.floor(75 + Math.random() * 20);
-                const frictionVal = Math.floor(5 + Math.random() * 15);
-                const loadVal = Math.floor(40 + Math.random() * 45);
-
-                if (barCalm) barCalm.style.width = calmVal + "%";
-                if (txtCalm) txtCalm.textContent = calmVal + "%";
-                if (barFriction) barFriction.style.width = frictionVal + "%";
-                if (txtFriction) txtFriction.textContent = frictionVal + "%";
-                if (barLoad) barLoad.style.width = loadVal + "%";
-                if (txtLoad) txtLoad.textContent = loadVal + "%";
-
-                const nVel = Math.floor(82 + Math.random() * 15);
-                const nInd = Math.floor(90 + Math.random() * 9);
-                const nAct = Math.floor(65 + Math.random() * 30);
-                if (neuralBar) neuralBar.style.width = nVel + "%";
-                if (valNeuralVelocity) valNeuralVelocity.textContent = nVel + "%";
-                if (valNeuralIndex) valNeuralIndex.textContent = nInd + "%";
-                if (valNeuralActive) valNeuralActive.textContent = nAct + "%";
-
-                const vFps = Math.floor(58 + Math.random() * 5);
-                const vAcc = Math.floor(94 + Math.random() * 5);
-                const vTrk = Math.floor(88 + Math.random() * 11);
-                if (analyticsBar) analyticsBar.style.width = vAcc + "%";
-                if (valVisionFPS) valVisionFPS.textContent = vFps + " FPS";
-                if (valVisionAccuracy) valVisionAccuracy.textContent = vAcc + "%";
-                if (valVisionTracking) valVisionTracking.textContent = vTrk + "%";
-
-                const rTasks = Math.floor(91 + Math.random() * 8);
-                const rLoad = Math.floor(45 + Math.random() * 35);
-                const rFlow = Math.floor(85 + Math.random() * 14);
-                if (automationBar) automationBar.style.width = rFlow + "%";
-                if (valRobotTasks) valRobotTasks.textContent = rTasks + "%";
-                if (valRobotLoad) valRobotLoad.textContent = rLoad + "%";
-                if (valRobotFlow) valRobotFlow.textContent = rFlow + "%";
-
-                drawWave(neuralCtx, "#00f3ff");
-                drawWave(analyticsCtx, "#8b5cf6");
-                drawWave(automationCtx, "#10b981");
-            }, 120);
+    drawWave(neuralCtx, "#00f3ff");
+    drawWave(analyticsCtx, "#8b5cf6");
+    drawWave(automationCtx, "#10b981");
+}, 120);
         });
     </script>
 </body>
