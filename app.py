@@ -1,6 +1,5 @@
 import re
 from urllib.parse import quote, quote_plus
-
 PLATFORMS = [
     {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "https://www.amazon.in/", "search": "/s?k="},
     {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "https://www.flipkart.com/", "search": "/search?q="},
