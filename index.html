@@ -102,7 +102,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-3 py-1.5 rounded-lg border border-lineSoft">
-                        <input id="sameTabToggle" type="checkbox" class="accent-cyan-400 rounded">
+                        <input id="sameTabToggle" type="checkbox" checked class="accent-cyan-400 rounded">
                         <span>Same tab</span>
                     </label>
                     <div class="flex items-center gap-2 bg-surfaceBase/80 px-3 py-1.5 rounded-lg border border-lineSoft">
@@ -114,7 +114,7 @@
 
             <div id="voiceTranscript" class="bg-surfaceBase/90 p-4 rounded-2xl font-mono text-sm min-h-[140px] max-h-64 overflow-y-auto text-slate-200 border border-lineSoft">
                 <span id="transcriptPlaceholder" class="text-slate-500 italic">
-                    Say an app name (e.g., "Open my Gmail account", "Search Zomato for biryani") or submit a text command below...
+                    Say an app name (e.g., "Open my Gmail account", "Open Facebook", "Open Amazon", "Search YouTube for songs") or submit a text command below...
                 </span>
             </div>
 
@@ -122,7 +122,7 @@
                 <input
                     type="text"
                     id="textCommandInput"
-                    placeholder="Type command (e.g., 'Open my Gmail account', 'Search YouTube for songs')..."
+                    placeholder="Type command (e.g., 'Open my Gmail account', 'Open Facebook', 'Search YouTube for songs')..."
                     class="flex-1 bg-surfaceBase border border-lineSoft rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accentCyan focus:ring-2 focus:ring-cyan-400/20 transition-all font-mono"
                 >
                 <button
@@ -184,7 +184,7 @@
                 <div>
                     <span class="text-[10px] font-mono font-bold text-accentRose bg-rose-400/10 px-2.5 py-0.5 rounded-full border border-rose-400/25 uppercase">Stage 05</span>
                     <h4 class="text-sm font-bold mt-2.5 text-white">Response &amp; Matrix</h4>
-                    <p class="text-xs text-slate-400 mt-1">Safe redirect, TTS output &amp; live dashboard.</p>
+                    <p class="text-xs text-slate-400 mt-1">Direct redirect, TTS output &amp; live dashboard.</p>
                 </div>
                 <div id="pipeStage5" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
             </div>
@@ -286,11 +286,13 @@
     </section>
 
     <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
-        &copy; 2026 &copy; All Rights Reserves Rameshkumar K
+        &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
     </footer>
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
+            const BACKEND_URL = "http://127.0.0.1:5000";
+
             const LocalizationMatrix = {
                 en: {
                     navLogo: "Cognitive Speech AI", navLinkConsole: "Console", navLinkMatrix: "Live Matrix",
@@ -307,7 +309,7 @@
                     subMetricVisionFPS: "FPS Feed", subMetricVisionAccuracy: "Accuracy", subMetricVisionTracking: "Tracking",
                     cardTitleRobotics: "Robotics Core", cardDescRobotics: "Automated kinematics & thread scheduling loops.",
                     subMetricRobotTasks: "Tasks", subMetricRobotLoad: "Load", subMetricRobotFlow: "Flow",
-                    footerText: "© 2026 Cognitive AI Advanced Web Project | Public Release Architecture"
+                    footerText: "© 2026 All Rights Reserved — Rameshkumar K"
                 },
                 ta: {
                     navLogo: "அறிவுசார் பேச்சு AI", navLinkConsole: "முனையம்", navLinkMatrix: "நேரடி மேட்ரிக்ஸ்",
@@ -362,6 +364,39 @@
                 }
             };
 
+            const PLATFORM_ROUTES = [
+                { name: "youtube tv", aliases: ["youtube television", "youtube live tv"], base: "https://tv.youtube.com/" },
+                { name: "play store", aliases: ["google play store", "google play", "playstore"], base: "https://play.google.com/store", search: "/search?q=" },
+                { name: "gmail", aliases: ["google mail", "email", "mail", "inbox"], base: "https://mail.google.com/mail/u/0/" },
+                { name: "facebook", aliases: ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], base: "https://www.facebook.com/", search: "/search/top/?q=" },
+                { name: "youtube", aliases: ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], base: "https://www.youtube.com/", search: "/results?search_query=" },
+                { name: "amazon", aliases: ["amazon shopping", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], base: "https://www.amazon.in/", search: "/s?k=" },
+                { name: "flipkart", aliases: ["flipkart shopping"], base: "https://www.flipkart.com/", search: "/search?q=" },
+                { name: "myntra", aliases: ["fashion", "clothes", "clothing"], base: "https://www.myntra.com/" },
+                { name: "meesho", aliases: [], base: "https://www.meesho.com/", search: "/search?q=" },
+                { name: "zomato", aliases: [], base: "https://www.zomato.com/", search: "/india?q=" },
+                { name: "swiggy", aliases: [], base: "https://www.swiggy.com/", search: "/search?query=" },
+                { name: "blinkit", aliases: ["grocery delivery"], base: "https://blinkit.com/", search: "/s/?q=" },
+                { name: "spotify", aliases: [], base: "https://open.spotify.com/", search: "/search/" },
+                { name: "whatsapp", aliases: ["whatsapp web"], base: "https://web.whatsapp.com/" },
+                { name: "instagram", aliases: ["insta"], base: "https://www.instagram.com/" },
+                { name: "x", aliases: ["twitter"], base: "https://x.com/", search: "/search?q=" },
+                { name: "google maps", aliases: ["maps", "navigation"], base: "https://www.google.com/maps", search: "/search/" },
+                { name: "google drive", aliases: ["drive"], base: "https://drive.google.com/drive/u/0/" },
+                { name: "google calendar", aliases: ["calendar"], base: "https://calendar.google.com/calendar/u/0/r" },
+                { name: "google meet", aliases: ["meet"], base: "https://meet.google.com/" },
+                { name: "google photos", aliases: ["photos"], base: "https://photos.google.com/" },
+                { name: "google docs", aliases: ["docs"], base: "https://docs.google.com/document/u/0/" },
+                { name: "google sheets", aliases: ["sheets"], base: "https://sheets.google.com/" },
+                { name: "github", aliases: [], base: "https://github.com/", search: "/search?q=" },
+                { name: "linkedin", aliases: [], base: "https://www.linkedin.com/", search: "/search/results/all/?keywords=" },
+                { name: "stackoverflow", aliases: ["stack overflow"], base: "https://stackoverflow.com/", search: "/search?q=" },
+                { name: "reddit", aliases: [], base: "https://www.reddit.com/", search: "/search/?q=" },
+                { name: "wikipedia", aliases: ["wiki"], base: "https://en.wikipedia.org/", search: "/wiki/Special:Search?search=" },
+                { name: "news", aliases: ["google news", "world news", "latest news", "breaking news"], base: "https://news.google.com/", search: "/search?q=" },
+                { name: "google", aliases: ["google search", "web search"], base: "https://www.google.com/", search: "/search?q=" }
+            ];
+
             let currentLang = "en";
             const langSelect = document.getElementById("langSelect");
             langSelect?.addEventListener("change", (e) => {
@@ -374,7 +409,6 @@
                 }
             });
 
-            const BACKEND_URL = "";
             const backendBadge = document.getElementById("backendBadge");
             const sameTabToggle = document.getElementById("sameTabToggle");
             const voiceTranscript = document.getElementById("voiceTranscript");
@@ -385,6 +419,8 @@
             const pipeStages = [1, 2, 3, 4, 5].map((n) => document.getElementById(`pipeStage${n}`));
             const langCodes = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", kn: "kn-IN" };
             let isListening = false;
+            let voiceReservedPopup = null;
+            let voiceNavigated = false;
 
             const updatePipelineVisual = (stageIndex, statusText, isError = false) => {
                 pipeStages.forEach((stage, idx) => {
@@ -406,7 +442,7 @@
 
             const setBackendBadge = (online) => {
                 if (!backendBadge) return;
-                backendBadge.textContent = online ? "FLASK ONLINE" : "CLIENT FALLBACK";
+                backendBadge.textContent = online ? "FLASK ONLINE" : "CLIENT ROUTER";
                 backendBadge.className = online
                     ? "text-[11px] font-mono font-bold text-accentEmerald"
                     : "text-[11px] font-mono font-bold text-accentAmber";
@@ -415,7 +451,7 @@
             (async () => {
                 try {
                     const controller = new AbortController();
-                    const t = setTimeout(() => controller.abort(), 1400);
+                    const t = setTimeout(() => controller.abort(), 1200);
                     const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
                     clearTimeout(t);
                     setBackendBadge(res.ok);
@@ -433,6 +469,70 @@
                 }
             };
 
+            const closePopupSafely = (popup) => {
+                if (popup && !popup.closed) {
+                    try { popup.close(); } catch {}
+                }
+            };
+
+            const resolveClientCommand = (rawCommand) => {
+                const original = String(rawCommand || "").trim();
+                if (!original) return null;
+
+                if (/^https?:\/\//i.test(original) && isSafeHttpUrl(original)) {
+                    return {
+                        status: "success",
+                        intent: "DIRECT_URL",
+                        action: `Opening ${original}.`,
+                        url: original
+                    };
+                }
+
+                if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(original) && !original.includes(" ")) {
+                    const url = `https://${original}`;
+                    return {
+                        status: "success",
+                        intent: "DIRECT_DOMAIN",
+                        action: `Opening ${original}.`,
+                        url
+                    };
+                }
+
+                const normalized = original.toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ");
+                const routes = PLATFORM_ROUTES
+                    .flatMap(route => [route.name, ...(route.aliases || [])].map(label => ({ label, route })))
+                    .sort((a, b) => b.label.length - a.label.length);
+
+                for (const { label, route } of routes) {
+                    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const match = normalized.match(new RegExp(`(^|\\b)${escaped}(\\b|$)`, "i"));
+                    if (!match) continue;
+
+                    const isSearch = /\b(search|find)\b/i.test(normalized);
+                    let remainder = normalized.replace(match[0], " ");
+                    remainder = remainder
+                        .replace(/\b(please|open|launch|start|go|to|navigate|visit|my|the|website|webpage|application|app|account|for|search|find)\b/g, " ")
+                        .replace(/\s+/g, " ")
+                        .trim();
+
+                    let url = route.base;
+                    if (isSearch && remainder && route.search) {
+                        url = route.base.replace(/\/$/, "") + route.search + encodeURIComponent(remainder).replace(/%20/g, "+");
+                    }
+
+                    return {
+                        status: "success",
+                        intent: isSearch && remainder && route.search ? "PLATFORM_SEARCH" : "OPEN_PLATFORM",
+                        action: isSearch && remainder && route.search
+                            ? `Opening ${route.name} search for "${remainder}".`
+                            : `Opening ${route.name}.`,
+                        url
+                    };
+                }
+
+                return null;
+            };
+
             const openPreopenedTab = () => {
                 if (sameTabToggle?.checked) return null;
                 const popup = window.open("", "_blank");
@@ -442,14 +542,13 @@
                 return popup;
             };
 
-            const navigateToUrl = (url, popup = null) => {
+            const navigateToUrl = (url, popup = null, forceSameTab = false) => {
                 if (!url || !isSafeHttpUrl(url)) {
-                    if (popup && !popup.closed) {
-                        try { popup.close(); } catch {}
-                    }
+                    closePopupSafely(popup);
                     return { redirected: false, blocked: false };
                 }
-                if (sameTabToggle?.checked) {
+                if (forceSameTab || sameTabToggle?.checked) {
+                    closePopupSafely(popup);
                     window.location.assign(url);
                     return { redirected: true, blocked: false };
                 }
@@ -496,7 +595,7 @@
                 if (blocked) {
                     const warn = document.createElement("div");
                     warn.className = "text-accentAmber mt-1 text-xs";
-                    warn.textContent = "Popup blocked by browser — click the link below.";
+                    warn.textContent = "Popup blocked by browser — enable Same tab or click the link below.";
                     voiceTranscript.appendChild(warn);
                 }
                 if (data.url && isSafeHttpUrl(data.url)) {
@@ -517,43 +616,64 @@
                 updatePipelineVisual(3, "DISPATCHING");
                 if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
 
-                let data = {
-                    status: "success",
-                    intent: "GLOBAL_WEB_SEARCH",
-                    action: `Searching Google for "${command}"`,
-                    url: `https://www.google.com/search?q=${encodeURIComponent(command)}`
-                };
+                let data = resolveClientCommand(command);
 
-                try {
-                    const controller = new AbortController();
-                    const t = setTimeout(() => controller.abort(), 2000);
-                    const res = await fetch(`${BACKEND_URL}/api/command`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ command, lang: currentLang, mode }),
-                        signal: controller.signal
-                    });
-                    clearTimeout(t);
-                    if (res.ok) {
-                        const json = await res.json();
-                        setBackendBadge(true);
-                        data = {
-                            status: json.status || data.status,
-                            intent: json.intent || data.intent,
-                            action: json.action || data.action,
-                            url: isSafeHttpUrl(json.url) ? json.url : data.url
-                        };
-                    } else {
-                        setBackendBadge(false);
-                    }
-                } catch {
-                    setBackendBadge(false);
+                if (!data && BACKEND_URL) {
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 1800);
+                        const res = await fetch(`${BACKEND_URL}/api/command`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ command, lang: currentLang, mode }),
+                            signal: controller.signal
+                        });
+                        clearTimeout(timeoutId);
+                        if (res.ok) {
+                            const json = await res.json();
+                            setBackendBadge(true);
+                            if (json && json.status !== "error" && isSafeHttpUrl(json.url)) {
+                                data = {
+                                    status: json.status || "success",
+                                    intent: json.intent || "BACKEND_ACTION",
+                                    action: json.action || "Opening requested destination.",
+                                    url: json.url
+                                };
+                            }
+                        }
+                    } catch {}
                 }
 
-                const nav = navigateToUrl(data.url, preopenedPopup);
+                if (!data) {
+                    data = {
+                        status: "not_found",
+                        intent: "UNRECOGNIZED_COMMAND",
+                        action: "Say an app name such as Gmail, Facebook, YouTube, Amazon, or Maps.",
+                        url: null
+                    };
+                    closePopupSafely(preopenedPopup);
+                    updatePipelineVisual(2, "NO MATCH", true);
+                    renderTranscript(mode, command, data, false);
+                    if (emotionTokenDisplay) emotionTokenDisplay.textContent = "COMMAND NOT RECOGNIZED";
+                    speakResponse(data.action);
+                    return;
+                }
+
+                // Voice callbacks are not direct click gestures; same-tab redirect avoids popup blockers.
+                const forceSameTab = mode === "VOICE" && !sameTabToggle?.checked;
+                const nav = navigateToUrl(data.url, preopenedPopup, forceSameTab);
+                if (mode === "VOICE" && nav.redirected) {
+                    voiceNavigated = true;
+                    voiceReservedPopup = null;
+                }
                 renderTranscript(mode, command, data, nav.blocked);
-                if (emotionTokenDisplay) emotionTokenDisplay.textContent = String(data.status || "EXECUTION OK").toUpperCase();
-                speakResponse(data.action || "Opening target application.");
+                if (emotionTokenDisplay) {
+                    emotionTokenDisplay.textContent = nav.redirected ? "EXECUTION OK" : "POPUP BLOCKED";
+                }
+                if (nav.blocked) {
+                    data.action += " Allow pop-ups or enable Same tab.";
+                }
+                speakResponse(data.action);
             }
 
             document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
@@ -574,16 +694,28 @@
                 rec.interimResults = false;
                 rec.onstart = () => {
                     isListening = true;
+                    voiceNavigated = false;
                     voiceStatusDot.className = "w-3 h-3 rounded-full bg-accentEmerald animate-ping";
                     voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusActive;
                     if (voiceModuleStatus) voiceModuleStatus.textContent = "LISTENING";
                     document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextStop;
                     updatePipelineVisual(0, "RECORDING AUDIO...");
                 };
-                rec.onresult = (e) => processPipelineCommand(e.results[0][0].transcript, "VOICE", null);
-                rec.onerror = () => updatePipelineVisual(1, "SPEECH ERROR", true);
+                rec.onresult = (e) => {
+                    const transcript = e.results?.[0]?.[0]?.transcript || "";
+                    processPipelineCommand(transcript, "VOICE", voiceReservedPopup);
+                };
+                rec.onerror = () => {
+                    closePopupSafely(voiceReservedPopup);
+                    voiceReservedPopup = null;
+                    updatePipelineVisual(1, "SPEECH ERROR", true);
+                };
                 rec.onend = () => {
                     isListening = false;
+                    if (!voiceNavigated) {
+                        closePopupSafely(voiceReservedPopup);
+                        voiceReservedPopup = null;
+                    }
                     voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500";
                     voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusOffline;
                     if (voiceModuleStatus) voiceModuleStatus.textContent = "STANDBY";
@@ -591,7 +723,12 @@
                 };
                 btnVoiceTrigger?.addEventListener("click", () => {
                     rec.lang = langCodes[currentLang] || "en-IN";
-                    isListening ? rec.stop() : rec.start();
+                    if (isListening) {
+                        rec.stop();
+                        return;
+                    }
+                    voiceReservedPopup = sameTabToggle?.checked ? null : openPreopenedTab();
+                    rec.start();
                 });
             } else {
                 btnVoiceTrigger?.addEventListener("click", () => {
@@ -682,6 +819,7 @@
 
             window.addEventListener("pagehide", () => {
                 clearInterval(telemetryTimer);
+                closePopupSafely(voiceReservedPopup);
                 if ("speechSynthesis" in window) window.speechSynthesis.cancel();
             });
         });
