@@ -99,9 +99,15 @@
                     <span id="voiceStatusDot" class="w-3 h-3 rounded-full bg-slate-500 transition-all duration-300"></span>
                     <span id="voiceStatusText">Acoustic Core Offline</span>
                 </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400 font-mono">Backend Engine:</span>
-                    <span id="backendBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-neonAmber border border-amber-500/30">CHECKING CONNECTION...</span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-400 cursor-pointer select-none">
+                        <input id="sameTabToggle" type="checkbox" class="accent-cyan-400 rounded">
+                        <span>Same tab</span>
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400 font-mono">Backend Engine:</span>
+                        <span id="backendBadge" class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-neonAmber border border-amber-500/30">CHECKING CONNECTION...</span>
+                    </div>
                 </div>
             </div>
 
@@ -427,13 +433,13 @@
                     subMetricVisionFPS: "ಎಫ್‌ಪಿಎಸ್ ಫೀಡ್", subMetricVisionAccuracy: "ನಿಖರತೆ", subMetricVisionTracking: "ಟ್ರ್ಯಾಕಿಂಗ್",
                     cardTitleRobotics: "ರೋಬೋಟಿಕ್ಸ್ ಕೋರ್", cardDescRobotics: "ಸ್ವಯಂಚಾಲಿತ ಯಂತ್ರಾಂಶ ಟೆಲಿಮೆಟ್ರಿ, ಹಾರ್ಡ್‌ವೇರ್ ಮ್ಯಾಪಿಂಗ್ ಮತ್ತು ಥ್ರೆಡ್ ಶೆಡ್ಯೂಲಿಂಗ್ ಲೂಪ್‌ಗಳು.",
                     subMetricRobotTasks: "ಕಾರ್ಯಗಳು", subMetricRobotLoad: "ಲೋಡ್", subMetricRobotFlow: "ಪ್ರವಾಹ",
-                    footerText: "© 2026 ಕಾಗ್ನಿಟಿವ್ ಎಐ ಅಡ್ವಾನ್ಸಡ್ ವೆబ్ ಪ್ರಾಜೆಕ್ಟ್"
+                    footerText: "© 2026 ಕಾಗ್ನಿಟಿವ್ ಎಐ ಅಡ್ವಾನ್ಸಡ್ ವೆಬ್ ಪ್ರಾಜೆಕ್ಟ್"
                 }
             };
 
             let currentLang = 'en';
             const langSelect = document.getElementById("langSelect");
-            
+
             function updateLanguage(lang) {
                 currentLang = lang;
                 const dict = LocalizationMatrix[lang];
@@ -464,7 +470,7 @@
                         stage.className = "mt-3 text-[11px] font-mono text-neonGreen font-bold border-t border-slate-800/80 pt-2";
                     } else if (idx === stageIndex) {
                         stage.textContent = statusText;
-                        stage.className = isError 
+                        stage.className = isError
                             ? "mt-3 text-[11px] font-mono text-neonRose font-bold border-t border-slate-800/80 pt-2 animate-pulse"
                             : "mt-3 text-[11px] font-mono text-neonBlue font-bold border-t border-slate-800/80 pt-2 animate-pulse";
                     } else {
@@ -487,13 +493,38 @@
             const textCommandForm = document.getElementById("textCommandForm");
             const textCommandInput = document.getElementById("textCommandInput");
             const backendBadge = document.getElementById("backendBadge");
+            const sameTabToggle = document.getElementById("sameTabToggle");
 
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             const languageCodes = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", kn: "kn-IN" };
 
             function escapeHtml(str) {
-                return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
             }
+
+            function setBackendBadge(online) {
+                if (!backendBadge) return;
+                if (online) {
+                    backendBadge.textContent = "FLASK ONLINE (5000)";
+                    backendBadge.className = "text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-neonGreen border border-emerald-500/30";
+                } else {
+                    backendBadge.textContent = "CLIENT DYNAMIC SOLVER ACTIVE";
+                    backendBadge.className = "text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-neonAmber border border-amber-500/30";
+                }
+            }
+
+            // Probe backend once on load so the badge reflects actual state immediately
+            (async () => {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 1200);
+                    const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
+                    clearTimeout(timer);
+                    setBackendBadge(res.ok);
+                } catch {
+                    setBackendBadge(false);
+                }
+            })();
 
             function speakResponse(text) {
                 updatePipelineVisual(4, "VOICE TTS ACTIVE");
@@ -514,125 +545,178 @@
             }
 
             // ==========================================
-            // ROBUST CLIENT-SIDE FALLBACK INTENT PARSER
+            // CLIENT-SIDE NETWORK, APP & SEARCH ROUTER
             // ==========================================
-            function getClientFallbackResolution(rawCommand) {
-                const cmd = rawCommand.toLowerCase().trim();
-                let targetUrl = "https://www.google.com/search?q=" + encodeURIComponent(cmd);
-                let actionMsg = `Executing global search query for "${rawCommand}"`;
-                let intentName = "GLOBAL_SEARCH_ENGINE";
+            const enc = (v) => encodeURIComponent(v.trim());
+            const slug = (v) => v.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-                if (cmd.includes("amazon")) {
-                    targetUrl = "https://www.amazon.in";
-                    actionMsg = "Opening Amazon India portal.";
-                    intentName = "PLATFORM_ROUTING: AMAZON";
-                } else if (cmd.includes("flipkart")) {
-                    targetUrl = "https://www.flipkart.com";
-                    actionMsg = "Opening Flipkart shopping platform.";
-                    intentName = "PLATFORM_ROUTING: FLIPKART";
-                } else if (cmd.includes("meesho")) {
-                    targetUrl = "https://www.meesho.com";
-                    actionMsg = "Opening Meesho marketplace.";
-                    intentName = "PLATFORM_ROUTING: MEESHO";
-                } else if (cmd.includes("zomato")) {
-                    targetUrl = "https://www.zomato.com";
-                    actionMsg = "Opening Zomato food delivery.";
-                    intentName = "PLATFORM_ROUTING: ZOMATO";
-                } else if (cmd.includes("swiggy")) {
-                    targetUrl = "https://www.swiggy.com";
-                    actionMsg = "Opening Swiggy delivery platform.";
-                    intentName = "PLATFORM_ROUTING: SWIGGY";
-                } else if (cmd.includes("youtube") || cmd.includes("video") || cmd.includes("song")) {
-                    targetUrl = "https://www.youtube.com";
-                    actionMsg = "Launching YouTube media streaming.";
-                    intentName = "PLATFORM_ROUTING: YOUTUBE";
-                } else if (cmd.includes("gmail") || cmd.includes("mail")) {
-                    targetUrl = "https://mail.google.com";
-                    actionMsg = "Opening Gmail inbox workspace.";
-                    intentName = "PLATFORM_ROUTING: GMAIL";
-                } else if (cmd.includes("github")) {
-                    targetUrl = "https://github.com";
-                    actionMsg = "Opening GitHub repositories.";
-                    intentName = "PLATFORM_ROUTING: GITHUB";
-                } else if (cmd.includes("linkedin")) {
-                    targetUrl = "https://www.linkedin.com";
-                    actionMsg = "Opening LinkedIn professional network.";
-                    intentName = "PLATFORM_ROUTING: LINKEDIN";
+            const ROUTE_REGISTRY = [
+                { keys: ["linkedin", "லிங்க்டுஇன்", "लिंक्डइन", "ಲಿಂಕ್ಡ್‌ಇನ್"], home: "https://www.linkedin.com", search: q => `https://www.linkedin.com/search/results/all/?keywords=${enc(q)}`, label: "LinkedIn" },
+                { keys: ["github", "கிட்ஹப்", "गिटहब"], home: "https://github.com", search: q => `https://github.com/search?q=${enc(q)}`, label: "GitHub" },
+                { keys: ["x", "twitter", "டுவிட்டர்", "ट्विटर"], home: "https://x.com", search: q => `https://x.com/search?q=${enc(q)}`, label: "X" },
+                { keys: ["instagram", "insta", "இன்ஸ்டாகிராம்", "इंस्टाग्राम"], home: "https://www.instagram.com", search: null, label: "Instagram" },
+                { keys: ["reddit", "ரெடிட்", "रेडिट"], home: "https://www.reddit.com", search: q => `https://www.reddit.com/search/?q=${enc(q)}`, label: "Reddit" },
+                { keys: ["whatsapp", "வாட்ஸ்அப்", "व्हाट्सएप"], home: "https://web.whatsapp.com", search: null, label: "WhatsApp Web" },
+
+                { keys: ["amazon", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], home: "https://www.amazon.in", search: q => `https://www.amazon.in/s?k=${enc(q)}`, label: "Amazon India" },
+                { keys: ["flipkart", "பிளிப்கார்ட்", "फ्लिपकार्ट"], home: "https://www.flipkart.com", search: q => `https://www.flipkart.com/search?q=${enc(q)}`, label: "Flipkart" },
+                { keys: ["meesho", "மீஷோ", "मीशो"], home: "https://www.meesho.com", search: q => `https://www.meesho.com/search?q=${enc(q)}`, label: "Meesho" },
+                { keys: ["myntra", "மிந்த்ரா", "मिंत्रा"], home: "https://www.myntra.com", search: q => `https://www.myntra.com/${slug(q)}`, label: "Myntra" },
+                { keys: ["zomato", "சொமேட்டோ", "ज़ोमैटो"], home: "https://www.zomato.com", search: q => `https://www.zomato.com/india?q=${enc(q)}`, label: "Zomato" },
+                { keys: ["swiggy", "ஸ்விகி", "स्विगी"], home: "https://www.swiggy.com", search: q => `https://www.swiggy.com/search?query=${enc(q)}`, label: "Swiggy" },
+                { keys: ["blinkit", "பிளிங்கிட்", "ब्लिंकिट"], home: "https://blinkit.com", search: q => `https://blinkit.com/s/?q=${enc(q)}`, label: "Blinkit" },
+
+                { keys: ["youtube", "video", "song", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], home: "https://www.youtube.com", search: q => `https://www.youtube.com/results?search_query=${enc(q)}`, label: "YouTube" },
+                { keys: ["spotify", "ஸ்பாடிஃபை", "स्पॉटिफाई"], home: "https://open.spotify.com", search: q => `https://open.spotify.com/search/${enc(q)}`, label: "Spotify" },
+                { keys: ["gmail", "mail", "email", "ஜிமெயில்", "जीमेल"], home: "https://mail.google.com", search: q => `https://mail.google.com/mail/u/0/#search/${enc(q)}`, label: "Gmail" },
+                { keys: ["maps", "directions", "மேப்ஸ்", "मैप्स"], home: "https://www.google.com/maps", search: q => `https://www.google.com/maps/search/${enc(q)}`, label: "Google Maps" },
+                { keys: ["drive", "docs", "டிரைவ்", "ड्राइव"], home: "https://drive.google.com", search: q => `https://drive.google.com/drive/search?q=${enc(q)}`, label: "Google Drive" },
+            ];
+
+            function extractQuery(raw, matchedKey) {
+                const pattern = matchedKey ? new RegExp(`\\b${matchedKey.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i") : null;
+                let cleaned = raw
+                    .replace(/^(open|launch|go to|search|find|play|show|look up)\s+/i, "");
+                if (pattern) cleaned = cleaned.replace(pattern, "");
+                return cleaned
+                    .replace(/\b(for|on|in|about)\b/gi, " ")
+                    .replace(/\s+/g, " ")
+                    .trim();
+            }
+
+            function resolveRoute(rawCommand) {
+                const trimmed = rawCommand.trim();
+                const lower = trimmed.toLowerCase();
+
+                if (/^https?:\/\//i.test(trimmed)) {
+                    return { status: "success", intent: "DIRECT_URL", action: `Redirecting to ${trimmed}`, url: trimmed };
+                }
+                if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(trimmed) && !trimmed.includes(" ")) {
+                    const url = `https://${trimmed}`;
+                    return { status: "success", intent: "DIRECT_DOMAIN", action: `Redirecting to ${url}`, url };
                 }
 
+                for (const entry of ROUTE_REGISTRY) {
+                    const hit = entry.keys.find(k => new RegExp(`(^|\\b| )${k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|\\b| )`, "i").test(lower));
+                    if (hit) {
+                        const query = extractQuery(trimmed, hit);
+                        const hasSearchVerb = /\b(search|find|play|for|look up)\b/i.test(lower);
+                        const url = (query && hasSearchVerb && entry.search) ? entry.search(query) : entry.home;
+                        return {
+                            status: "success",
+                            intent: `ROUTE_${entry.label.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`,
+                            action: query && hasSearchVerb && entry.search
+                                ? `Searching ${entry.label} for "${query}"`
+                                : `Opening ${entry.label}`,
+                            url
+                        };
+                    }
+                }
+
+                const q = extractQuery(trimmed, "");
                 return {
                     status: "success",
-                    intent: intentName,
-                    action: actionMsg,
-                    url: targetUrl
+                    intent: "GLOBAL_SEARCH",
+                    action: `Searching Google for "${q || trimmed}"`,
+                    url: `https://www.google.com/search?q=${enc(q || trimmed)}`
                 };
             }
 
-            async function processPipelineCommand(command, mode = "VOICE") {
+            function isSafeHttpUrl(url) {
+                try {
+                    const parsed = new URL(url);
+                    return parsed.protocol === "https:" || parsed.protocol === "http:";
+                } catch {
+                    return false;
+                }
+            }
+
+            function openPreopenedTab() {
+                if (sameTabToggle && sameTabToggle.checked) return null;
+                const popup = window.open("", "_blank");
+                if (popup) {
+                    try { popup.opener = null; } catch {}
+                }
+                return popup;
+            }
+
+            function navigateToUrl(url, preopenedPopup = null) {
+                if (!url || !isSafeHttpUrl(url)) return { redirected: false, blocked: false };
+                if (sameTabToggle && sameTabToggle.checked) {
+                    window.location.assign(url);
+                    return { redirected: true, blocked: false };
+                }
+                if (preopenedPopup && !preopenedPopup.closed) {
+                    preopenedPopup.location.replace(url);
+                    return { redirected: true, blocked: false };
+                }
+                const win = window.open(url, "_blank", "noopener,noreferrer");
+                if (win) return { redirected: true, blocked: false };
+                return { redirected: false, blocked: true };
+            }
+
+            async function processPipelineCommand(command, mode = "VOICE", preopenedPopup = null) {
                 updatePipelineVisual(0, `${mode} INPUT READY`);
-                await new Promise(r => setTimeout(r, 100));
-                
                 updatePipelineVisual(1, "TRANSCRIBING & TOKENIZING");
-                await new Promise(r => setTimeout(r, 100));
-                
                 updatePipelineVisual(2, "AI INTENT EVALUATION");
                 if (voiceStatusText) voiceStatusText.textContent = "Processing command intent...";
                 if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
 
                 updatePipelineVisual(3, "DISPATCHING AUTOMATION");
 
-                let data = null;
+                const fallback = resolveRoute(command);
+                let data = fallback;
+
                 try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 1800);
                     const response = await fetch(`${BACKEND_URL}/api/command`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ command, lang: currentLang, mode })
+                        body: JSON.stringify({ command, lang: currentLang, mode }),
+                        signal: controller.signal
                     });
+                    clearTimeout(timer);
 
                     if (!response.ok) throw new Error(`Backend HTTP ${response.status}`);
-                    data = await response.json();
-
-                    if (backendBadge) {
-                        backendBadge.textContent = "FLASK ONLINE (5000)";
-                        backendBadge.className = "text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-neonGreen border border-emerald-500/30";
+                    const backendData = await response.json();
+                    setBackendBadge(true);
+                    data = {
+                        status: backendData.status || fallback.status,
+                        intent: backendData.intent || fallback.intent,
+                        action: backendData.action || fallback.action,
+                        url: isSafeHttpUrl(backendData.url) ? backendData.url : fallback.url
+                    };
+                } catch {
+                    setBackendBadge(false);
+                    if (preopenedPopup && !preopenedPopup.closed) {
+                        // Close blank tab if we're falling back to a direct link or user toggle
                     }
-                } catch (err) {
-                    console.warn("Python backend offline or unreachable. Engaging client-side dynamic solver:", err);
-                    if (backendBadge) {
-                        backendBadge.textContent = "CLIENT DYNAMIC SOLVER ACTIVE";
-                        backendBadge.className = "text-xs font-mono font-bold px-2 py-0.5 rounded bg-amber-500/10 text-neonAmber border border-amber-500/30";
-                    }
-                    // Seamless client fallback so live apps/search always open
-                    data = getClientFallbackResolution(command);
                 }
 
-                // Render Response Data in Transcript Console
+                const nav = navigateToUrl(data.url, preopenedPopup);
+
                 voiceTranscript.innerHTML = `
                     <div class="text-neonBlue">Incoming Command [${mode}]: ${escapeHtml(command)}</div>
                     <div class="text-neonPurple mt-1">Intent Category: ${escapeHtml(data.intent || "Dynamic Action Dispatch")}</div>
                     <div class="text-neonGreen mt-2">Execution Response: ${escapeHtml(data.action || "Opening target application...")}</div>
+                    ${nav.blocked ? `<div class="text-neonAmber mt-1 text-xs">Popup blocked by browser — click the link below.</div>` : ""}
                 `;
-                
+
                 if (emotionTokenDisplay) {
                     emotionTokenDisplay.textContent = (data.status || "EXECUTION OK").toUpperCase();
                 }
 
                 speakResponse(data.action || "Opening target application.");
 
-                // ==========================================
-                // REAL-TIME DYNAMIC TAB REDIRECTION
-                // ==========================================
-                if (data.url) {
+                if (data.url && isSafeHttpUrl(data.url)) {
                     const link = document.createElement("a");
                     link.href = data.url;
-                    link.target = "_blank";
+                    link.target = sameTabToggle && sameTabToggle.checked ? "_self" : "_blank";
                     link.rel = "noopener noreferrer";
                     link.textContent = `Open Action Link: ${data.url}`;
                     link.className = "block mt-3 text-neonBlue underline text-xs font-mono hover:text-white";
                     voiceTranscript.appendChild(link);
-
-                    // Dynamically launch requested app or website tab immediately
-                    window.open(data.url, '_blank');
                 }
             }
 
@@ -640,7 +724,8 @@
                 e.preventDefault();
                 const cmd = textCommandInput.value.trim();
                 if (cmd) {
-                    processPipelineCommand(cmd, "TEXT");
+                    const popup = openPreopenedTab();
+                    processPipelineCommand(cmd, "TEXT", popup);
                     textCommandInput.value = "";
                 }
             });
@@ -664,7 +749,8 @@
 
                 recognition.onresult = (event) => {
                     const transcriptText = event.results[0][0].transcript;
-                    processPipelineCommand(transcriptText, "VOICE");
+                    // Voice callbacks are outside a direct click gesture; render link + try redirect
+                    processPipelineCommand(transcriptText, "VOICE", null);
                 };
 
                 recognition.onerror = (event) => {
@@ -698,7 +784,10 @@
             } else {
                 btnVoiceTrigger.addEventListener("click", () => {
                     const manualCmd = prompt("Enter command for Cognitive AI Matrix:", "Open Amazon");
-                    if (manualCmd) processPipelineCommand(manualCmd, "TEXT_PROMPT");
+                    if (manualCmd) {
+                        const popup = openPreopenedTab();
+                        processPipelineCommand(manualCmd, "TEXT_PROMPT", popup);
+                    }
                 });
             }
 
@@ -706,7 +795,7 @@
             const eqBars = document.querySelectorAll('.eq-bar');
             const liveDecibel = document.getElementById("liveDecibel");
             const liveSampleRate = document.getElementById("liveSampleRate");
-            
+
             const barCalm = document.getElementById("barCalm");
             const txtCalm = document.getElementById("txtCalm");
             const barFriction = document.getElementById("barFriction");
@@ -752,7 +841,7 @@
 
             setInterval(() => {
                 step += 0.15;
-                
+
                 eqBars.forEach((bar) => {
                     const h = isListening ? Math.floor(Math.random() * 85) + 15 : Math.floor(Math.random() * 20) + 5;
                     bar.style.height = h + "%";
@@ -800,7 +889,6 @@
                 drawWave(neuralCtx, "#00f3ff");
                 drawWave(analyticsCtx, "#8b5cf6");
                 drawWave(automationCtx, "#10b981");
-
             }, 120);
         });
     </script>
