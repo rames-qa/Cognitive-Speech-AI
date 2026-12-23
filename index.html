@@ -1,129 +1,4 @@
-import os
-import re
-from urllib.parse import quote, quote_plus
-from flask import Flask, jsonify, render_template_string, request
-
-app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024  # 16 KB request cap
-
-PLATFORM_REGISTRY = {'amazon': {'base_url': 'https://www.amazon.in', 'search_path': '/s?k=', 'aliases': ['shopping', 'amazon india'], 'has_automation': True}, 'flipkart': {'base_url': 'https://www.flipkart.com', 'search_path': '/search?q=', 'aliases': [], 'has_automation': False}, 'myntra': {'base_url': 'https://www.myntra.com', 'search_path': '/', 'aliases': ['fashion', 'clothes'], 'has_automation': False}, 'meesho': {'base_url': 'https://www.meesho.com', 'search_path': '/search?q=', 'aliases': [], 'has_automation': False}, 'zomato': {'base_url': 'https://www.zomato.com', 'search_path': '/india?q=', 'aliases': ['food', 'biryani'], 'has_automation': False}, 'swiggy': {'base_url': 'https://www.swiggy.com', 'search_path': '/search?query=', 'aliases': [], 'has_automation': False}, 'blinkit': {'base_url': 'https://blinkit.com', 'search_path': '/s/?q=', 'aliases': ['groceries'], 'has_automation': False}, 'gmail': {'base_url': 'https://mail.google.com/mail/u/0/#inbox', 'search_path': '/mail/u/0/#search/', 'search_base_url': 'https://mail.google.com', 'aliases': ['mail', 'email', 'inbox', 'gmail account', 'my gmail'], 'has_automation': False}, 'youtube': {'base_url': 'https://www.youtube.com', 'search_path': '/results?search_query=', 'aliases': ['video', 'videos', 'song', 'songs', 'music'], 'has_automation': False}, 'spotify': {'base_url': 'https://open.spotify.com', 'search_path': '/search/', 'aliases': ['podcasts'], 'has_automation': False}, 'maps': {'base_url': 'https://www.google.com/maps', 'search_path': '/search/', 'aliases': ['google maps', 'directions', 'navigation'], 'has_automation': False}, 'drive': {'base_url': 'https://drive.google.com', 'search_path': '/drive/search?q=', 'aliases': ['google drive', 'docs', 'files'], 'has_automation': False}, 'news': {'base_url': 'https://news.google.com', 'search_path': '/search?q=', 'aliases': ['world news', 'global news', 'updates', 'breaking news', 'current affairs', 'latest news', 'international news'], 'has_automation': True}, 'github': {'base_url': 'https://github.com', 'search_path': '/search?q=', 'aliases': ['repos', 'repositories'], 'has_automation': False}, 'linkedin': {'base_url': 'https://www.linkedin.com', 'search_path': '/search/results/all/?keywords=', 'aliases': ['jobs'], 'has_automation': False}, 'stackoverflow': {'base_url': 'https://stackoverflow.com', 'search_path': '/search?q=', 'aliases': ['stack overflow'], 'has_automation': False}, 'reddit': {'base_url': 'https://www.reddit.com', 'search_path': '/search/?q=', 'aliases': [], 'has_automation': False}, 'wikipedia': {'base_url': 'https://en.wikipedia.org', 'search_path': '/wiki/Special:Search?search=', 'aliases': ['wiki'], 'has_automation': False}, 'whatsapp': {'base_url': 'https://web.whatsapp.com', 'search_path': '', 'aliases': ['whatsapp web', 'chats'], 'has_automation': False}, 'x': {'base_url': 'https://x.com', 'search_path': '/search?q=', 'aliases': ['twitter'], 'has_automation': False}, 'instagram': {'base_url': 'https://www.instagram.com', 'search_path': '/explore/search/keyword/?q=', 'aliases': ['insta', 'reels'], 'has_automation': False}, 'google': {'base_url': 'https://www.google.com', 'search_path': '/search?q=', 'aliases': ['search engine'], 'has_automation': False}}
-
-MULTILINGUAL_MAP = {'ஜிமெயில்': 'gmail', 'जीमेल': 'gmail', 'அமேசான்': 'amazon', 'अमेज़न': 'amazon', 'பிளிப்கார்ட்': 'flipkart', 'फ्लिपकार्ट': 'flipkart', 'யூடியூப்': 'youtube', 'यूट्यूब': 'youtube', 'சொமேட்டோ': 'zomato', 'ज़ोमैटो': 'zomato', 'ஸ்விகி': 'swiggy', 'स्विगी': 'swiggy', 'மேப்ஸ்': 'maps', 'मैप्स': 'maps', 'கிட்ஹப்': 'github', 'गिटहब': 'github', 'லிங்க்டுஇன்': 'linkedin', 'लिंक्डइन': 'linkedin', 'செய்திகள்': 'news', 'समाचार': 'news'}
-
-FILLER_WORDS = r"\b(please|my|the|a|an|account|app|application|website|site|portal|page)\b"
-SEARCH_VERBS = re.compile(r"\b(search|find|play|look up|query|check for)\b", re.I)
-OPEN_VERBS = re.compile(r"^(open|launch|go to|visit|start|show)\s+", re.I)
-
-
-def normalize_command(raw: str) -> str:
-    text = (raw or "").strip()[:500]
-    for token, key in MULTILINGUAL_MAP.items():
-        if token in text:
-            text = text.replace(token, f" {key} ")
-    return re.sub(r"\s+", " ", text).strip()
-
-
-def match_platform(text: str):
-    lower = text.lower()
-    candidates = []
-    for key, cfg in PLATFORM_REGISTRY.items():
-        for name in [key] + cfg.get("aliases", []):
-            pattern = r"(?<![a-z0-9])" + re.escape(name.lower()) + r"(?![a-z0-9])"
-            if re.search(pattern, lower):
-                candidates.append((len(name), key, name))
-    if not candidates:
-        return None, None
-    candidates.sort(key=lambda x: x[0], reverse=True)
-    _, key, matched_name = candidates[0]
-    return key, matched_name
-
-
-def extract_search_query(text: str, matched_name: str) -> str:
-    cleaned = OPEN_VERBS.sub("", text)
-    cleaned = SEARCH_VERBS.sub("", cleaned)
-    if matched_name:
-        cleaned = re.sub(
-            r"(?<![a-z0-9])" + re.escape(matched_name.lower()) + r"(?![a-z0-9])",
-            " ",
-            cleaned,
-            flags=re.I,
-        )
-    cleaned = re.sub(FILLER_WORDS, " ", cleaned, flags=re.I)
-    cleaned = re.sub(r"\b(for|on|in|about|to)\b", " ", cleaned, flags=re.I)
-    return re.sub(r"\s+", " ", cleaned).strip(" -.,?!")
-
-
-def resolve_command(raw_command: str) -> dict:
-    normalized = normalize_command(raw_command)
-    if not normalized:
-        return {
-            "status": "error",
-            "intent": "EMPTY_COMMAND",
-            "action": "No command received.",
-            "url": "https://www.google.com",
-        }
-
-    if re.match(r"^https?://", normalized, re.I):
-        return {
-            "status": "success",
-            "intent": "DIRECT_URL",
-            "action": f"Redirecting to {normalized}",
-            "url": normalized,
-        }
-
-    if re.match(r"^[a-z0-9-]+(\.[a-z0-9-]+)+\.[a-z]{2,}(/.*)?$", normalized, re.I) and " " not in normalized:
-        url = f"https://{normalized}"
-        return {
-            "status": "success",
-            "intent": "DIRECT_DOMAIN",
-            "action": f"Redirecting to {url}",
-            "url": url,
-        }
-
-    platform_key, matched_name = match_platform(normalized)
-    if platform_key:
-        cfg = PLATFORM_REGISTRY[platform_key]
-        query = extract_search_query(normalized, matched_name)
-        is_search = bool(SEARCH_VERBS.search(normalized)) and bool(query)
-
-        if is_search and cfg.get("search_path"):
-            search_base = cfg.get("search_base_url", cfg["base_url"]).rstrip("/")
-            encoded = quote(query) if platform_key == "gmail" else quote_plus(query)
-            return {
-                "status": "success",
-                "intent": f"SEARCH_{platform_key.upper()}",
-                "action": f"Searching {platform_key.capitalize()} for \'{query}\'",
-                "url": f"{search_base}{cfg['search_path']}{encoded}",
-                "has_automation": cfg.get("has_automation", False),
-            }
-
-        return {
-            "status": "success",
-            "intent": f"OPEN_{platform_key.upper()}",
-            "action": f"Opening {platform_key.capitalize()}",
-            "url": cfg["base_url"],
-            "has_automation": cfg.get("has_automation", False),
-        }
-
-    cleaned_query = re.sub(FILLER_WORDS, " ", OPEN_VERBS.sub("", normalized), flags=re.I)
-    cleaned_query = re.sub(r"\s+", " ", cleaned_query).strip()
-    if not cleaned_query:
-        return {
-            "status": "success",
-            "intent": "OPEN_GOOGLE_HOME",
-            "action": "Opening Google",
-            "url": "https://www.google.com",
-        }
-
-    return {
-        "status": "success",
-        "intent": "GLOBAL_WEB_SEARCH",
-        "action": f"Searching the web for \'{cleaned_query}\'",
-        "url": f"https://www.google.com/search?q={quote_plus(cleaned_query)}",
-    }
-
-
-HTML_TEMPLATE = r"""<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
@@ -216,13 +91,14 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     <section id="console" class="max-w-5xl mx-auto w-full px-6 pt-12 pb-8 text-center">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/25 text-accentCyan text-xs font-mono mb-4">
             <span>CONSOLIDATED RELEASE</span>
-            <span class="text-slate-500">•</span>
+            <span class="text-slate-500">&bull;</span>
             <span>SINGLE-FILE FLASK + INTENT ROUTER</span>
         </div>
         <h1 id="heroTitle" class="text-3xl md:text-5xl font-extrabold mb-3 tracking-tight text-white">Cognitive Speech AI</h1>
         <p id="heroDesc" class="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mb-8">
             Integrated speech-to-intent pipeline executing real-time AI evaluation, command processing, and automated system response.
         </p>
+
         <div class="panel-card rounded-3xl p-6 md:p-7 mb-6 text-left">
             <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4 border-b border-lineSoft/80 pb-4">
                 <div class="flex items-center gap-3 font-semibold text-sm">
@@ -240,11 +116,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     </div>
                 </div>
             </div>
+
             <div id="voiceTranscript" class="bg-surfaceBase/90 p-4 rounded-2xl font-mono text-sm min-h-[140px] max-h-64 overflow-y-auto text-slate-200 border border-lineSoft">
                 <span id="transcriptPlaceholder" class="text-slate-500 italic">
                     Say an app name (e.g., "Open my Gmail account", "Search Zomato for biryani") or submit a text command below...
                 </span>
             </div>
+
             <form id="textCommandForm" class="mt-4 flex flex-col sm:flex-row gap-3">
                 <input
                     type="text"
@@ -260,9 +138,11 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </button>
             </form>
         </div>
+
         <div class="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
             <button
                 id="btnVoiceTrigger"
+                type="button"
                 class="w-full py-4 px-6 rounded-2xl font-semibold text-slate-950 bg-gradient-to-r from-accentCyan via-sky-300 to-accentViolet shadow-lg shadow-cyan-500/20 hover:brightness-105 active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-sm cursor-pointer"
             >
                 <span id="voiceText">Initialize Ambient Speech Loop</span>
@@ -277,7 +157,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div>
                     <span class="text-[10px] font-mono font-bold text-accentCyan bg-cyan-400/10 px-2.5 py-0.5 rounded-full border border-cyan-400/25 uppercase">Stage 01</span>
                     <h4 class="text-sm font-bold mt-2.5 text-white">Multi-Modal Input</h4>
-                    <p class="text-xs text-slate-400 mt-1">Voice capture & multilingual text (EN, TA, HI, KN).</p>
+                    <p class="text-xs text-slate-400 mt-1">Voice capture &amp; multilingual text (EN, TA, HI, KN).</p>
                 </div>
                 <div id="pipeStage1" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
             </div>
@@ -285,7 +165,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div>
                     <span class="text-[10px] font-mono font-bold text-accentViolet bg-violet-400/10 px-2.5 py-0.5 rounded-full border border-violet-400/25 uppercase">Stage 02</span>
                     <h4 class="text-sm font-bold mt-2.5 text-white">Speech Engine</h4>
-                    <p class="text-xs text-slate-400 mt-1">Acoustic buffer conversion & tokenizing.</p>
+                    <p class="text-xs text-slate-400 mt-1">Acoustic buffer conversion &amp; tokenizing.</p>
                 </div>
                 <div id="pipeStage2" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
             </div>
@@ -293,7 +173,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div>
                     <span class="text-[10px] font-mono font-bold text-accentAmber bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/25 uppercase">Stage 03</span>
                     <h4 class="text-sm font-bold mt-2.5 text-white">Intent Resolver</h4>
-                    <p class="text-xs text-slate-400 mt-1">Registry matching, aliases & query extraction.</p>
+                    <p class="text-xs text-slate-400 mt-1">Registry matching, aliases &amp; query extraction.</p>
                 </div>
                 <div id="pipeStage3" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
             </div>
@@ -301,15 +181,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 <div>
                     <span class="text-[10px] font-mono font-bold text-accentEmerald bg-emerald-400/10 px-2.5 py-0.5 rounded-full border border-emerald-400/25 uppercase">Stage 04</span>
                     <h4 class="text-sm font-bold mt-2.5 text-white">Backend Engine</h4>
-                    <p class="text-xs text-slate-400 mt-1">Validated API dispatch & telemetry aggregation.</p>
+                    <p class="text-xs text-slate-400 mt-1">Validated API dispatch &amp; telemetry aggregation.</p>
                 </div>
                 <div id="pipeStage4" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
             </div>
             <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
                 <div>
                     <span class="text-[10px] font-mono font-bold text-accentRose bg-rose-400/10 px-2.5 py-0.5 rounded-full border border-rose-400/25 uppercase">Stage 05</span>
-                    <h4 class="text-sm font-bold mt-2.5 text-white">Response & Matrix</h4>
-                    <p class="text-xs text-slate-400 mt-1">Safe redirect, TTS output & live dashboard.</p>
+                    <h4 class="text-sm font-bold mt-2.5 text-white">Response &amp; Matrix</h4>
+                    <p class="text-xs text-slate-400 mt-1">Safe redirect, TTS output &amp; live dashboard.</p>
                 </div>
                 <div id="pipeStage5" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
             </div>
@@ -341,6 +221,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     </div>
                 </div>
             </div>
+
             <div class="panel-card rounded-3xl p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-lineSoft/80 pb-4 mb-5 gap-3">
                     <h3 id="panelHeaderSignature" class="text-lg font-semibold text-white">Cognitive Vocal Signature</h3>
@@ -366,6 +247,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </div>
             </div>
         </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="panel-card rounded-3xl p-6 flex flex-col justify-between">
                 <div>
@@ -379,6 +261,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </div>
                 <canvas id="neuralCanvas" class="w-full h-24 bg-surfaceBase rounded-xl border border-lineSoft block mt-2"></canvas>
             </div>
+
             <div class="panel-card rounded-3xl p-6 flex flex-col justify-between">
                 <div>
                     <div class="mb-4 border-b border-lineSoft/80 pb-3"><h3 id="cardTitleVision" class="text-base font-semibold text-accentViolet mb-1">Vision AI Matrix</h3><p id="cardDescVision" class="text-xs text-slate-400">Processing spatial tracking and vector points.</p></div>
@@ -391,9 +274,10 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 </div>
                 <canvas id="analyticsCanvas" class="w-full h-24 bg-surfaceBase rounded-xl border border-lineSoft block mt-2"></canvas>
             </div>
+
             <div class="panel-card rounded-3xl p-6 flex flex-col justify-between">
                 <div>
-                    <div class="mb-4 border-b border-lineSoft/80 pb-3"><h3 id="cardTitleRobotics" class="text-base font-semibold text-accentEmerald mb-1">Robotics Core</h3><p id="cardDescRobotics" class="text-xs text-slate-400">Automated kinematics & thread scheduling loops.</p></div>
+                    <div class="mb-4 border-b border-lineSoft/80 pb-3"><h3 id="cardTitleRobotics" class="text-base font-semibold text-accentEmerald mb-1">Robotics Core</h3><p id="cardDescRobotics" class="text-xs text-slate-400">Automated kinematics &amp; thread scheduling loops.</p></div>
                     <div class="bg-surfaceBase h-1.5 rounded-full overflow-hidden mb-4"><div id="automationBar" class="h-full bg-gradient-to-r from-accentEmerald to-accentCyan rounded-full transition-all w-0"></div></div>
                     <div class="grid grid-cols-3 gap-2 mb-4">
                         <div class="bg-surfaceBase p-2.5 rounded-xl border border-lineSoft text-center"><span id="valRobotTasks" class="font-mono text-sm font-bold text-white block">0%</span><small id="subMetricRobotTasks" class="text-[9px] text-slate-400 uppercase">Tasks</small></div>
@@ -407,7 +291,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </section>
 
     <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
-        &copy; 2026  @ All Rights Reserves Rameshkumar K
+        &copy; 2026 &copy; All Rights Reserves Rameshkumar K
     </footer>
 
     <script>
@@ -482,6 +366,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     footerText: "© 2026 ಕಾಗ್ನಿಟಿವ್ ಎಐ ಅಡ್ವಾನ್ಸಡ್ ವೆಬ್ ಪ್ರಾಜೆಕ್ಟ್"
                 }
             };
+
             let currentLang = "en";
             const langSelect = document.getElementById("langSelect");
             langSelect?.addEventListener("change", (e) => {
@@ -539,28 +424,44 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
                     clearTimeout(t);
                     setBackendBadge(res.ok);
-                } catch { setBackendBadge(false); }
+                } catch {
+                    setBackendBadge(false);
+                }
             })();
 
             const isSafeHttpUrl = (url) => {
-                try { const u = new URL(url); return u.protocol === "https:" || u.protocol === "http:"; }
-                catch { return false; }
+                try {
+                    const u = new URL(url);
+                    return u.protocol === "https:" || u.protocol === "http:";
+                } catch {
+                    return false;
+                }
             };
 
             const openPreopenedTab = () => {
                 if (sameTabToggle?.checked) return null;
                 const popup = window.open("", "_blank");
-                if (popup) { try { popup.opener = null; } catch {} }
+                if (popup) {
+                    try { popup.opener = null; } catch {}
+                }
                 return popup;
             };
 
             const navigateToUrl = (url, popup = null) => {
                 if (!url || !isSafeHttpUrl(url)) {
-                    if (popup && !popup.closed) { try { popup.close(); } catch {} }
+                    if (popup && !popup.closed) {
+                        try { popup.close(); } catch {}
+                    }
                     return { redirected: false, blocked: false };
                 }
-                if (sameTabToggle?.checked) { window.location.assign(url); return { redirected: true, blocked: false }; }
-                if (popup && !popup.closed) { popup.location.replace(url); return { redirected: true, blocked: false }; }
+                if (sameTabToggle?.checked) {
+                    window.location.assign(url);
+                    return { redirected: true, blocked: false };
+                }
+                if (popup && !popup.closed) {
+                    popup.location.replace(url);
+                    return { redirected: true, blocked: false };
+                }
                 const win = window.open(url, "_blank", "noopener,noreferrer");
                 return { redirected: Boolean(win), blocked: !win };
             };
@@ -571,9 +472,15 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 window.speechSynthesis.cancel();
                 const u = new SpeechSynthesisUtterance(text);
                 u.lang = langCodes[currentLang] || "en-IN";
-                u.onstart = () => { if (voiceStatusText) voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusSpeaking; };
+                u.onstart = () => {
+                    if (voiceStatusText) voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusSpeaking;
+                };
                 u.onend = () => {
-                    if (voiceStatusText) voiceStatusText.textContent = isListening ? LocalizationMatrix[currentLang].voiceStatusActive : LocalizationMatrix[currentLang].voiceStatusOffline;
+                    if (voiceStatusText) {
+                        voiceStatusText.textContent = isListening
+                            ? LocalizationMatrix[currentLang].voiceStatusActive
+                            : LocalizationMatrix[currentLang].voiceStatusOffline;
+                    }
                     updatePipelineVisual(5, "COMPLETED");
                 };
                 window.speechSynthesis.speak(u);
@@ -615,7 +522,13 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 updatePipelineVisual(3, "DISPATCHING");
                 if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
 
-                let data = { status: "success", intent: "GLOBAL_WEB_SEARCH", action: `Searching Google for "${command}"`, url: `https://www.google.com/search?q=${encodeURIComponent(command)}` };
+                let data = {
+                    status: "success",
+                    intent: "GLOBAL_WEB_SEARCH",
+                    action: `Searching Google for "${command}"`,
+                    url: `https://www.google.com/search?q=${encodeURIComponent(command)}`
+                };
+
                 try {
                     const controller = new AbortController();
                     const t = setTimeout(() => controller.abort(), 2000);
@@ -635,8 +548,12 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                             action: json.action || data.action,
                             url: isSafeHttpUrl(json.url) ? json.url : data.url
                         };
-                    } else { setBackendBadge(false); }
-                } catch { setBackendBadge(false); }
+                    } else {
+                        setBackendBadge(false);
+                    }
+                } catch {
+                    setBackendBadge(false);
+                }
 
                 const nav = navigateToUrl(data.url, preopenedPopup);
                 renderTranscript(mode, command, data, nav.blocked);
@@ -664,7 +581,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     isListening = true;
                     voiceStatusDot.className = "w-3 h-3 rounded-full bg-accentEmerald animate-ping";
                     voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusActive;
-                    voiceModuleStatus.textContent = "LISTENING";
+                    if (voiceModuleStatus) voiceModuleStatus.textContent = "LISTENING";
                     document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextStop;
                     updatePipelineVisual(0, "RECORDING AUDIO...");
                 };
@@ -674,7 +591,7 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                     isListening = false;
                     voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500";
                     voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusOffline;
-                    voiceModuleStatus.textContent = "STANDBY";
+                    if (voiceModuleStatus) voiceModuleStatus.textContent = "STANDBY";
                     document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextInit;
                 };
                 btnVoiceTrigger?.addEventListener("click", () => {
@@ -699,41 +616,75 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
                 const dpr = window.devicePixelRatio || 1;
                 const w = Math.max(1, Math.floor(ctx.canvas.clientWidth * dpr));
                 const h = Math.max(1, Math.floor(ctx.canvas.clientHeight * dpr));
-                if (ctx.canvas.width !== w || ctx.canvas.height !== h) { ctx.canvas.width = w; ctx.canvas.height = h; }
+                if (ctx.canvas.width !== w || ctx.canvas.height !== h) {
+                    ctx.canvas.width = w;
+                    ctx.canvas.height = h;
+                }
             }
+
             function drawWave(ctx, color) {
                 if (!ctx) return;
                 const { width, height } = ctx.canvas;
                 ctx.clearRect(0, 0, width, height);
-                ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
                 for (let x = 0; x < width; x++) {
                     const y = height / 2 + Math.sin(x * 0.04 + step) * (height / 4) * Math.sin(step * 0.5);
                     x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
                 }
                 ctx.stroke();
             }
+
             const telemetryTimer = setInterval(() => {
                 if (document.hidden) return;
                 step += 0.15;
-                eqBars.forEach((b) => { b.style.height = `${(isListening ? Math.floor(Math.random() * 85) + 15 : Math.floor(Math.random() * 20) + 5)}%`; });
+                eqBars.forEach((b) => {
+                    b.style.height = `${(isListening ? Math.floor(Math.random() * 85) + 15 : Math.floor(Math.random() * 20) + 5)}%`;
+                });
                 document.getElementById("liveDecibel").textContent = `${(isListening ? -(Math.random() * 15 + 2) : -(Math.random() * 30 + 35)).toFixed(1)} dB`;
                 document.getElementById("liveSampleRate").textContent = `${(44.1 + Math.random() * 0.4).toFixed(1)} kHz`;
-                const c = Math.floor(75 + Math.random() * 20), f = Math.floor(5 + Math.random() * 15), l = Math.floor(40 + Math.random() * 45);
-                document.getElementById("barCalm").style.width = `${c}%`; document.getElementById("txtCalm").textContent = `${c}%`;
-                document.getElementById("barFriction").style.width = `${f}%`; document.getElementById("txtFriction").textContent = `${f}%`;
-                document.getElementById("barLoad").style.width = `${l}%`; document.getElementById("txtLoad").textContent = `${l}%`;
-                const nv = Math.floor(82 + Math.random() * 15), ni = Math.floor(90 + Math.random() * 9), na = Math.floor(65 + Math.random() * 30);
+
+                const c = Math.floor(75 + Math.random() * 20);
+                const f = Math.floor(5 + Math.random() * 15);
+                const l = Math.floor(40 + Math.random() * 45);
+                document.getElementById("barCalm").style.width = `${c}%`;
+                document.getElementById("txtCalm").textContent = `${c}%`;
+                document.getElementById("barFriction").style.width = `${f}%`;
+                document.getElementById("txtFriction").textContent = `${f}%`;
+                document.getElementById("barLoad").style.width = `${l}%`;
+                document.getElementById("txtLoad").textContent = `${l}%`;
+
+                const nv = Math.floor(82 + Math.random() * 15);
+                const ni = Math.floor(90 + Math.random() * 9);
+                const na = Math.floor(65 + Math.random() * 30);
                 document.getElementById("neuralBar").style.width = `${nv}%`;
-                document.getElementById("valNeuralVelocity").textContent = `${nv}%`; document.getElementById("valNeuralIndex").textContent = `${ni}%`; document.getElementById("valNeuralActive").textContent = `${na}%`;
-                const vf = Math.floor(58 + Math.random() * 5), va = Math.floor(94 + Math.random() * 5), vt = Math.floor(88 + Math.random() * 11);
+                document.getElementById("valNeuralVelocity").textContent = `${nv}%`;
+                document.getElementById("valNeuralIndex").textContent = `${ni}%`;
+                document.getElementById("valNeuralActive").textContent = `${na}%`;
+
+                const vf = Math.floor(58 + Math.random() * 5);
+                const va = Math.floor(94 + Math.random() * 5);
+                const vt = Math.floor(88 + Math.random() * 11);
                 document.getElementById("analyticsBar").style.width = `${va}%`;
-                document.getElementById("valVisionFPS").textContent = `${vf} FPS`; document.getElementById("valVisionAccuracy").textContent = `${va}%`; document.getElementById("valVisionTracking").textContent = `${vt}%`;
-                const rt = Math.floor(91 + Math.random() * 8), rl = Math.floor(45 + Math.random() * 35), rf = Math.floor(85 + Math.random() * 14);
+                document.getElementById("valVisionFPS").textContent = `${vf} FPS`;
+                document.getElementById("valVisionAccuracy").textContent = `${va}%`;
+                document.getElementById("valVisionTracking").textContent = `${vt}%`;
+
+                const rt = Math.floor(91 + Math.random() * 8);
+                const rl = Math.floor(45 + Math.random() * 35);
+                const rf = Math.floor(85 + Math.random() * 14);
                 document.getElementById("automationBar").style.width = `${rf}%`;
-                document.getElementById("valRobotTasks").textContent = `${rt}%`; document.getElementById("valRobotLoad").textContent = `${rl}%`; document.getElementById("valRobotFlow").textContent = `${rf}%`;
+                document.getElementById("valRobotTasks").textContent = `${rt}%`;
+                document.getElementById("valRobotLoad").textContent = `${rl}%`;
+                document.getElementById("valRobotFlow").textContent = `${rf}%`;
+
                 [neuralCtx, analyticsCtx, automationCtx].forEach(syncCanvasSize);
-                drawWave(neuralCtx, "#22d3ee"); drawWave(analyticsCtx, "#a78bfa"); drawWave(automationCtx, "#34d399");
+                drawWave(neuralCtx, "#22d3ee");
+                drawWave(analyticsCtx, "#a78bfa");
+                drawWave(automationCtx, "#34d399");
             }, 120);
+
             window.addEventListener("pagehide", () => {
                 clearInterval(telemetryTimer);
                 if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -742,25 +693,3 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
     </script>
 </body>
 </html>
-"""
-
-
-@app.route("/", methods=["GET"])
-def index():
-    return render_template_string(HTML_TEMPLATE)
-
-
-@app.route("/api/health", methods=["GET"])
-def health():
-    return jsonify({"status": "ok", "platforms": len(PLATFORM_REGISTRY)})
-
-
-@app.route("/api/command", methods=["POST"])
-def handle_command():
-    payload = request.get_json(silent=True) or {}
-    return jsonify(resolve_command(payload.get("command", "")))
-
-
-if __name__ == "__main__":
-    debug_mode = os.environ.get("FLASK_DEBUG", "0") == "1"
-    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", "5000")), debug=debug_mode)
