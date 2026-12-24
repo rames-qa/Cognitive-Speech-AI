@@ -665,8 +665,8 @@
                 return null;
             }
             const resolveClientCommand = (rawCommand) => {
-                const original = String(rawCommand || "").trim();
-                if (!original) return null;
+            const original = String(rawCommand || "").trim();
+            if (!original) return null;
 
                 const urlMatch = original.match(/https?:\/\/\S+/i);
                 if (urlMatch) {
