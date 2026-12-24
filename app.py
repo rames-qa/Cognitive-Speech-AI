@@ -222,14 +222,24 @@ def resolve_direct_command(
                 if not best or score > best[0]:
                     best = (score, p, term)
 
-    if best:
+if best:
         _, p, term = best
         cleaned = OPEN_RE.sub("", text)
         cleaned = SEARCH_RE.sub("", cleaned)
         cleaned = re.sub(re.escape(term), " ", cleaned, flags=re.I)
-        query = FILLER_RE.sub(" ", cleaned)
+        query = re.sub(
+            r"^(?:\s*(?:please|my|the|a|an|for|on|in|about|to))+\s+",
+            " ",
+            cleaned,
+            flags=re.I,
+        )
+        query = re.sub(
+            r"\s+(?:please|my|account|app|application|website|site|portal|page)$",
+            " ",
+            query,
+            flags=re.I,
+        )
         query = re.sub(r"\s+", " ", query).strip(" -.,?!")
-
         search_prefix = p.get("search", "")
         if query and search_prefix and search_prefix != "/":
             encoded = quote(query) if p["name"] == "gmail" else quote_plus(query)
@@ -250,17 +260,18 @@ def resolve_direct_command(
             "url": p["base"],
         }
 
-    bare = FILLER_RE.sub(" ", OPEN_RE.sub("", text))
-    bare = re.sub(r"\s+", "", bare).lower()
-    if bare and re.fullmatch(r"[a-z0-9-]{2,30}", bare):
+bare = OPEN_RE.sub("", text)
+bare = FILLER_RE.sub(" ", bare)
+bare = re.sub(r"\s+", "", bare).lower()
+if bare and re.fullmatch(r"[a-z0-9-]{2,30}", bare):
         return {
             "status": "success",
             "intent": "GUESS_DOMAIN",
             "action": f"Opening https://{bare}.com",
             "url": f"https://{bare}.com",
         }
-
-    return {
+        
+return {
         "status": "success",
         "intent": "GLOBAL_WEB_SEARCH",
         "action": f"Searching for {text}",
