@@ -664,10 +664,14 @@
 
                 return null;
             }
-            const resolveClientCommand = (rawCommand) => {
-            const original = String(rawCommand || "").trim();
-            if (!original) return null;
+          const resolveClientCommand = (rawCommand) => {
+                const original = String(rawCommand || "").trim();
+                if (!original) return null;
 
+                // 1. Nearby / location-aware Google Maps search
+                const nearby = resolveNearbyLocation(original);
+                if (nearby) return nearby;
+                // 2. Direct URL
                 const urlMatch = original.match(/https?:\/\/\S+/i);
                 if (urlMatch) {
                     const u = urlMatch[0].replace(/[.,!?]+$/, "");
@@ -675,13 +679,13 @@
                         return { status: "success", intent: "DIRECT_URL", action: `Opening ${u}`, url: u };
                     }
                 }
-
+                // 3. Direct domain (e.g., "github.com")
                 const domainMatch = original.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,}(?:\/\S*)?)\b/i);
-                if (domainMatch && !/\b(search|find|play)\b/i.test(original)) {
+                if (domainMatch && !/\b(search|find|play|look up)\b/i.test(original)) {
                     const u = `https://${domainMatch[1].replace(/[.,!?]+$/, "")}`;
                     return { status: "success", intent: "DIRECT_DOMAIN", action: `Opening ${u}`, url: u };
                 }
-
+                // 4. Platform match + automatic keyword extraction & search
                 const normalized = original.toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ");
                 const routes = PLATFORMS
                     .flatMap(route => [route.name, ...(route.aliases || [])].map(label => ({ label, route })))
@@ -696,23 +700,26 @@
                     const match = normalized.match(pattern);
                     if (!match) continue;
 
-                    const isSearch = /\b(search|find|play|look up)\b/i.test(normalized);
                     const remainder = normalized
                         .replace(match[0], " ")
-                        .replace(/\b(please|open|launch|start|go|to|navigate|visit|my|the|website|webpage|application|app|account|for|on|in|about|search|find|play)\b/g, " ")
+                        .replace(/^(please|open|launch|start|go to|navigate to|visit|show|search|find|play|look up)\s+/i, "")
+                        .replace(/\b(please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
                         .replace(/\s+/g, " ")
                         .trim();
 
-                    const canSearch = isSearch && remainder && route.search;
+                    const canSearch = Boolean(remainder && route.search && route.search !== "/");
                     const url = canSearch ? buildSearchUrl(route, remainder) : route.base;
+
                     return {
                         status: "success",
                         intent: canSearch ? `SEARCH_${route.name.toUpperCase()}` : `OPEN_${route.name.toUpperCase()}`,
-                        action: canSearch ? `Searching ${route.name} for ${remainder}` : `Opening ${route.name}`,
+                        action: canSearch
+                            ? `Opening ${route.name} and searching for "${remainder}"`
+                            : `Opening ${route.name}`,
                         url
                     };
                 }
-
+                // 5. Bare single-word domain guess (e.g., "open canva")
                 const bare = normalized
                     .replace(/^(open|launch|go to|visit|start|show)\s+/i, "")
                     .replace(/\b(please|my|the|a|an|account|app|application|website|site|portal|page)\b/g, " ")
@@ -726,15 +733,14 @@
                         url: `https://${bare}.com`
                     };
                 }
-
+                // 6. Global Google search fallback
                 return {
                     status: "success",
                     intent: "GLOBAL_WEB_SEARCH",
-                    action: `Searching Google for ${original}`,
+                    action: `Searching Google for "${original}"`,
                     url: `https://www.google.com/search?q=${encodeURIComponent(original)}`
                 };
-            };
-
+            };            
             const navigateToUrl = (url, forceSameTab = false) => {
                 if (!url || !isSafeHttpUrl(url)) return { redirected: false, blocked: false };
                 if (forceSameTab || sameTabToggle?.checked) {
