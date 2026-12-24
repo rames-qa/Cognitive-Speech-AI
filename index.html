@@ -777,8 +777,7 @@
                     voiceTranscript.appendChild(a);
                 }
             };
-
-            async function processPipelineCommand(command, mode = "VOICE") {
+                async function processPipelineCommand(command, mode = "VOICE") {
                 updatePipelineVisual(0, `${mode} INPUT READY`);
                 updatePipelineVisual(1, "TRANSCRIBING");
                 updatePipelineVisual(2, "INTENT ROUTING");
@@ -793,7 +792,13 @@
                         const res = await fetch(`${BACKEND_URL}/api/command`, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ command, lang: currentLang, mode }),
+                            body: JSON.stringify({
+                                command,
+                                lang: currentLang,
+                                mode,
+                                area: currentArea,
+                                coords: currentCoords
+                            }),
                             signal: controller.signal
                         });
                         clearTimeout(timeoutId);
@@ -819,10 +824,8 @@
                 if (emotionTokenDisplay) emotionTokenDisplay.textContent = "DIRECT REDIRECT";
                 updatePipelineVisual(4, "DIRECT NAV");
 
-                const forceSameTab = mode === "VOICE" && !sameTabToggle?.checked;
-                navigateToUrl(data.url, forceSameTab);
+                navigateToUrl(data.url, Boolean(sameTabToggle?.checked));
             }
-
             document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
                 e.preventDefault();
                 const input = document.getElementById("textCommandInput");
