@@ -594,7 +594,76 @@
                 const sep = search.startsWith("#") || search.startsWith("/") ? "" : "/";
                 return `${base}${sep}${search}${encoded}`;
             };
+            let currentArea = "India";
+            let currentCoords = null;
 
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        const { latitude: lat, longitude: lon } = pos.coords;
+                        currentCoords = { lat, lon };
+                        try {
+                            const res = await fetch(
+                                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`
+                            );
+                            const data = await res.json();
+                            currentArea =
+                                data?.address?.suburb ||
+                                data?.address?.neighbourhood ||
+                                data?.address?.city ||
+                                data?.address?.town ||
+                                data?.address?.county ||
+                                currentArea;
+                        } catch {}
+                    },
+                    () => {},
+                    { timeout: 3000, maximumAge: 60000 }
+                );
+            }
+
+            const NEARBY_MAP = [
+                { keys: ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল"], q: "schools" },
+                { keys: ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ"], q: "colleges" },
+                { keys: ["hospital", "hospitals", "clinic", "மருத்துவமனை", "अस्पताल", "ಆಸ್ಪತ್ರೆ", "ఆసుపత్రి", "ആശുപത്രി", "હોસ્પિટલ", "হাসপাতাল"], q: "hospitals" },
+                { keys: ["medical", "pharmacy", "chemist", "medicine", "மருந்தகம்", "मेडिकल", "ಮೆಡಿಕಲ್", "మెడికల్", "മെഡിക്കൽ", "મેડિકલ"], q: "medical shops pharmacy" },
+                { keys: ["grocery", "groceries", "supermarket", "kirana", "மளிகை", "किराना", "ಕಿರಾಣಿ", "కిరాణా", "പലചരക്ക്", "કરિયાણા"], q: "grocery shops" },
+                { keys: ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], q: "vegetable markets" }
+            ];
+
+            function resolveNearbyLocation(rawCommand) {
+                const text = String(rawCommand || "").trim();
+                const lower = text.toLowerCase();
+
+                const hasNearbyCue =
+                    /(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি)/i.test(lower) ||
+                    /\b(?:in|at|near|around)\s+\S+/i.test(lower);
+
+                if (!hasNearbyCue) return null;
+
+                const locMatch = text.match(/(?:^|\s)(?:in|at|near|around)\s+([^\n,?.!]{2,50})$/i);
+                const explicitArea = locMatch
+                    ? locMatch[1].replace(/\b(please|now|today)\b/gi, "").trim()
+                    : "";
+
+                const area = explicitArea || currentArea;
+
+                for (const item of NEARBY_MAP) {
+                    if (item.keys.some((k) => lower.includes(k.toLowerCase()))) {
+                        const query = encodeURIComponent(`${item.q} near ${area}`);
+                        const coordsSuffix = !explicitArea && currentCoords
+                            ? `/@${currentCoords.lat},${currentCoords.lon},14z`
+                            : "";
+                        return {
+                            status: "success",
+                            intent: "NEARBY_PLACES",
+                            action: `Finding ${item.q} near ${area}`,
+                            url: `https://www.google.com/maps/search/${query}${coordsSuffix}`
+                        };
+                    }
+                }
+
+                return null;
+            }
             const resolveClientCommand = (rawCommand) => {
                 const original = String(rawCommand || "").trim();
                 if (!original) return null;
