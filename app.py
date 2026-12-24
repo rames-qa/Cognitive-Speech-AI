@@ -1,5 +1,8 @@
 import re
 from urllib.parse import quote, quote_plus
+from flask import Flask, jsonify, request
+from flask_cors import CORS
+
 PLATFORMS = [
     {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "https://www.amazon.in/", "search": "/s?k="},
     {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "https://www.flipkart.com/", "search": "/search?q="},
@@ -76,6 +79,7 @@ PLATFORMS = [
     {"name": "goibibo", "aliases": [], "base": "https://www.goibibo.com/", "search": ""},
     {"name": "booking", "aliases": ["booking.com"], "base": "https://www.booking.com/", "search": "/searchresults.html?ss="},
     {"name": "airbnb", "aliases": [], "base": "https://www.airbnb.com/", "search": "/s/"},
+    {"name": "rapido", "aliases": ["bike taxi", "auto ride", "rapido bike", "ராபிடோ", "रैपिडो", "ರಾಪಿಡೊ"], "base": "https://www.rapido.bike/", "search": ""},
     {"name": "uber", "aliases": ["cab", "taxi"], "base": "https://www.uber.com/", "search": ""},
     {"name": "ola", "aliases": [], "base": "https://www.olacabs.com/", "search": ""},
     {"name": "skyscanner", "aliases": [], "base": "https://www.skyscanner.co.in/", "search": "/transport/flights/"},
@@ -112,12 +116,28 @@ PLATFORMS = [
     {"name": "google_cloud", "aliases": ["google cloud"], "base": "https://cloud.google.com/", "search": ""},
 ]
 
+NEARBY_MAP = [
+    {"keys": ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল"], "q": "schools"},
+    {"keys": ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ"], "q": "colleges"},
+    {"keys": ["hospital", "hospitals", "clinic", "மருத்துவமனை", "अस्पताल", "ಆಸ್ಪತ್ರೆ", "ఆసుపత్రి", "ആശുപത്രി", "હોસ્પિટલ", "হাসপাতাল"], "q": "hospitals"},
+    {"keys": ["medical", "pharmacy", "chemist", "medicine", "மருந்தகம்", "मेडिकल", "ಮೆಡಿಕಲ್", "మెడికల్", "മെഡിക്കൽ", "મેડિકલ"], "q": "medical shops pharmacy"},
+    {"keys": ["grocery", "groceries", "supermarket", "kirana", "மளிகை", "किराना", "ಕಿರಾಣಿ", "కిరాణా", "പലചരക്ക്", "કરિયાણા"], "q": "grocery shops"},
+    {"keys": ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], "q": "vegetable markets"},
+]
+
+NEARBY_CUE_RE = re.compile(
+    r"(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি)|\b(?:in|at|near|around)\s+\S+",
+    re.I,
+)
+LOC_TAIL_RE = re.compile(r"(?:^|\s)(?:in|at|near|around)\s+([^\n,?.!]{2,50})$", re.I)
+
 OPEN_RE = re.compile(r"^(open|launch|go to|visit|start|show)\s+", re.I)
 SEARCH_RE = re.compile(r"\b(search|find|play|look up|query|check for)\b", re.I)
 FILLER_RE = re.compile(
     r"\b(please|my|the|a|an|account|app|application|website|site|portal|page|for|on|in|about|to)\b",
     re.I,
 )
+
 
 def _normalized_platforms(multilingual_map=None):
     mapping = multilingual_map or {}
@@ -128,10 +148,51 @@ def _normalized_platforms(multilingual_map=None):
                 p["aliases"].append(alias)
     return items
 
-def resolve_direct_command(raw: str, multilingual_map=None) -> dict:
+
+def resolve_nearby_location(raw: str, area: str | None = None, coords: dict | None = None):
+    text = re.sub(r"\s+", " ", (raw or "").strip())
+    if not text or not NEARBY_CUE_RE.search(text):
+        return None
+
+    loc_match = LOC_TAIL_RE.search(text)
+    explicit_area = (
+        re.sub(r"\b(please|now|today)\b", "", loc_match.group(1), flags=re.I).strip()
+        if loc_match
+        else ""
+    )
+    target_area = explicit_area or (area or "India")
+    lower = text.lower()
+
+    for item in NEARBY_MAP:
+        if any(k.lower() in lower for k in item["keys"]):
+            query = quote(f"{item['q']} near {target_area}")
+            suffix = (
+                f"/@{coords['lat']},{coords['lon']},14z"
+                if (not explicit_area and coords and "lat" in coords and "lon" in coords)
+                else ""
+            )
+            return {
+                "status": "success",
+                "intent": "NEARBY_PLACES",
+                "action": f"Finding {item['q']} near {target_area}",
+                "url": f"https://www.google.com/maps/search/{query}{suffix}",
+            }
+    return None
+
+
+def resolve_direct_command(
+    raw: str,
+    multilingual_map=None,
+    area: str | None = None,
+    coords: dict | None = None,
+) -> dict:
     text = re.sub(r"\s+", " ", (raw or "").strip())
     if not text:
         return {"status": "error", "intent": "EMPTY", "action": "No command received.", "url": ""}
+
+    nearby = resolve_nearby_location(text, area=area, coords=coords)
+    if nearby:
+        return nearby
 
     url_match = re.search(r"https?://\S+", text, re.I)
     if url_match:
@@ -148,7 +209,15 @@ def resolve_direct_command(raw: str, multilingual_map=None) -> dict:
     for p in _normalized_platforms(multilingual_map):
         for term in [p["name"]] + p.get("aliases", []):
             t = term.lower()
-            if t and t in lower:
+            if not t:
+                continue
+            is_ascii = bool(re.fullmatch(r"[a-z0-9._\s-]+", t))
+            matched = (
+                re.search(rf"(^|[^a-z0-9]){re.escape(t)}([^a-z0-9]|$)", lower)
+                if is_ascii
+                else re.search(re.escape(t), lower)
+            )
+            if matched:
                 score = (len(t), 1 if t == p["name"].lower() else 0)
                 if not best or score > best[0]:
                     best = (score, p, term)
@@ -197,3 +266,58 @@ def resolve_direct_command(raw: str, multilingual_map=None) -> dict:
         "action": f"Searching for {text}",
         "url": f"https://www.google.com/search?q={quote_plus(text)}",
     }
+
+
+app = Flask(__name__)
+CORS(app)
+
+
+@app.route("/", methods=["GET"])
+def home():
+    return jsonify({
+        "status": "success",
+        "application": "Cognitive Speech AI",
+        "message": "API is running",
+        "version": "1.0.0",
+    })
+
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "ok",
+        "application": "Cognitive Speech AI",
+    })
+
+
+@app.route("/api/platforms", methods=["GET"])
+def platforms():
+    return jsonify({
+        "status": "success",
+        "count": len(PLATFORMS),
+        "platforms": PLATFORMS,
+    })
+
+
+@app.route("/api/command", methods=["POST"])
+def command():
+    data = request.get_json(silent=True) or {}
+    user_command = str(data.get("command", "")).strip()
+
+    if not user_command:
+        return jsonify({
+            "status": "error",
+            "message": "Command is required",
+        }), 400
+
+    result = resolve_direct_command(
+        user_command,
+        multilingual_map=data.get("multilingual_map"),
+        area=data.get("area"),
+        coords=data.get("coords"),
+    )
+    return jsonify(result)
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=False)
