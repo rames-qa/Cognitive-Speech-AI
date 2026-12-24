@@ -630,9 +630,9 @@
                 { keys: ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], q: "vegetable markets" }
             ];
 
-            function resolveNearbyLocation(rawCommand) {
-                const text = String(rawCommand || "").trim();
-                const lower = text.toLowerCase();
+          function resolveNearbyLocation(rawCommand) {
+          const text = String(rawCommand || "").trim();
+          const lower = text.toLowerCase();
 
                 const hasNearbyCue =
                     /(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি)/i.test(lower) ||
