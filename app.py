@@ -1,4 +1,5 @@
 import inspect
+import os
 import re
 from urllib.parse import quote, quote_plus
 
@@ -285,8 +286,23 @@ def resolve_direct_command(
     }
 
 
+def _parse_allowed_origins() -> list[str]:
+    raw = os.getenv("CORS_ALLOWED_ORIGINS", "https://rames-qa.github.io,http://localhost:5000,http://127.0.0.1:5000")
+    origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+    return origins or ["*"]
+
+
 app = Flask(__name__)
-CORS(app)
+CORS(
+    app,
+    resources={
+        r"/api/*": {
+            "origins": _parse_allowed_origins(),
+            "methods": ["GET", "POST", "OPTIONS"],
+            "allow_headers": ["Content-Type", "Authorization"],
+        }
+    },
+)
 
 repository = AssistantRepository()
 router_params = inspect.signature(AgentRouter.__init__).parameters
@@ -311,8 +327,10 @@ def home():
     })
 
 
-@app.route("/api/health", methods=["GET"])
+@app.route("/api/health", methods=["GET", "OPTIONS"])
 def health():
+    if request.method == "OPTIONS":
+        return ("", 204)
     return jsonify({
         "status": "ok",
         "application": "Cognitive Speech AI",
@@ -320,8 +338,10 @@ def health():
     })
 
 
-@app.route("/api/platforms", methods=["GET"])
+@app.route("/api/platforms", methods=["GET", "OPTIONS"])
 def platforms():
+    if request.method == "OPTIONS":
+        return ("", 204)
     return jsonify({
         "status": "success",
         "count": len(PLATFORMS),
@@ -329,8 +349,11 @@ def platforms():
     })
 
 
-@app.route("/api/command", methods=["POST"])
+@app.route("/api/command", methods=["POST", "OPTIONS"])
 def command():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
     data = request.get_json(silent=True) or {}
     user_command = str(data.get("command", "")).strip()
     user_key = str(data.get("user_key", "default")).strip() or "default"
@@ -378,8 +401,10 @@ def command():
     return jsonify(result)
 
 
-@app.route("/api/confirmations/<confirmation_id>", methods=["POST"])
+@app.route("/api/confirmations/<confirmation_id>", methods=["POST", "OPTIONS"])
 def resolve_confirmation(confirmation_id: str):
+    if request.method == "OPTIONS":
+        return ("", 204)
     data = request.get_json(silent=True) or {}
     approved = bool(data.get("approved", False))
     record = repository.resolve_confirmation(confirmation_id, approved)
@@ -389,9 +414,11 @@ def resolve_confirmation(confirmation_id: str):
 
 
 if __name__ == "__main__":
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "5000"))
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host=host,
+        port=port,
         debug=False,
         use_reloader=False,
     )
