@@ -363,6 +363,31 @@
                     footerText: "© 2026 ಕಾಗ್ನಿಟಿವ್ ಎಐ ಅಡ್ವಾನ್ಸಡ್ ವೆಬ್ ಪ್ರಾಜೆಕ್ಟ್"
                 }
             };
+            const SUPPORTED_LANGS = {
+                en: { label: "English (India)", bcp47: "en-IN" },
+                hi: { label: "हिन्दी (Hindi)", bcp47: "hi-IN" },
+                kn: { label: "ಕನ್ನಡ (Kannada)", bcp47: "kn-IN" },
+                ta: { label: "தமிழ் (Tamil)", bcp47: "ta-IN" },
+                te: { label: "తెలుగు (Telugu)", bcp47: "te-IN" },
+                ml: { label: "മലയാളം (Malayalam)", bcp47: "ml-IN" },
+                bn: { label: "বাংলা (Bengali)", bcp47: "bn-IN" },
+                mr: { label: "मराठी (Marathi)", bcp47: "mr-IN" }
+            };
+
+            let currentLang = "en";
+
+            function hydrateLanguageSelect(selectEl) {
+                if (!selectEl) return;
+                selectEl.innerHTML = "";
+                Object.entries(SUPPORTED_LANGS).forEach(([code, meta]) => {
+                    const opt = document.createElement("option");
+                    opt.value = code;
+                    opt.textContent = meta.label;
+                    opt.className = "bg-surfaceCard text-white";
+                    selectEl.appendChild(opt);
+                });
+                selectEl.value = SUPPORTED_LANGS[currentLang] ? currentLang : "en";
+            }
             const PLATFORMS = [
     // Shopping & E-Commerce
     { name: "amazon", aliases: ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್", "అమెజాన్", "ആമസോൺ", "আমাজন", "એમેઝોન", "ਐਮਾਜ਼ਾਨ", "ଆମାଜନ", "অ্যামাজন"], base: "https://www.amazon.in/", search: "/s?k=" },
