@@ -294,10 +294,10 @@
     </footer>
 
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const BACKEND_URL = "";
-            const REQUEST_TIMEOUT_MS = 6000;
-
+       document.addEventListener("DOMContentLoaded", () => {
+      const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
+      const REQUEST_TIMEOUT_MS = 60000;
+           
             const LANG_CONFIG = {
                 en: { bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
                 ta: { bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
