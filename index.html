@@ -740,7 +740,41 @@
                     action: `Searching Google for "${original}"`,
                     url: `https://www.google.com/search?q=${encodeURIComponent(original)}`
                 };
-            };            
+            }; 
+            const speakReply = (text) => {
+                if (!("speechSynthesis" in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = langCodes[currentLang] || "en-IN";
+                window.speechSynthesis.speak(utter);
+            };
+
+            const confirmHighRiskAction = (data, command, mode) => {
+                const payload = data.confirmation_payload || {};
+                const summary = payload.summary || data.action || "Confirm this action?";
+                const target = payload.target || data.intent || "Action";
+                const accepted = window.confirm(
+                    `Confirmation Required [${data.intent}]\nTarget: ${target}\n${summary}\n\nProceed?`
+                );
+
+                if (data.confirmation_id) {
+                    fetch(`${BACKEND_URL}/api/confirmations/${encodeURIComponent(data.confirmation_id)}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ approved: accepted })
+                    }).catch(() => {});
+                }
+
+                if (!accepted) {
+                    renderTranscript(mode, command, {
+                        intent: data.intent,
+                        action: "Action cancelled by user."
+                    });
+                    updatePipelineVisual(4, "CANCELLED", true);
+                    return false;
+                }
+                return true;
+            };
             const navigateToUrl = (url, forceSameTab = false) => {
                 if (!url || !isSafeHttpUrl(url)) return { redirected: false, blocked: false };
                 if (forceSameTab || sameTabToggle?.checked) {
@@ -788,7 +822,7 @@
                 if (backendOnline) {
                     try {
                         const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 1200);
+                        const timeoutId = setTimeout(() => controller.abort(), 2500);
                         const res = await fetch(`${BACKEND_URL}/api/command`, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
@@ -804,7 +838,11 @@
                         clearTimeout(timeoutId);
                         if (res.ok) {
                             const json = await res.json();
-                            if (json && json.status !== "error" && isSafeHttpUrl(json.url)) {
+                            if (
+                                json &&
+                                json.status !== "error" &&
+                                (json.requires_confirmation || isSafeHttpUrl(json.url))
+                            ) {
                                 data = json;
                             }
                         }
@@ -815,12 +853,44 @@
                     data = resolveClientCommand(command);
                 }
 
-                if (!data || !isSafeHttpUrl(data.url)) {
+                if (!data) {
+                    updatePipelineVisual(2, "NO MATCH", true);
+                    return;
+                }
+
+                if (data.requires_confirmation) {
+                    renderTranscript(mode, command, data);
+                    if (emotionTokenDisplay) emotionTokenDisplay.textContent = "AWAITING CONFIRM";
+                    updatePipelineVisual(3, "CONFIRM GATE");
+                    speakReply(data.action || "Confirmation required.");
+
+                    const approved = confirmHighRiskAction(data, command, mode);
+                    if (!approved) return;
+
+                    try {
+                        const res = await fetch(`${BACKEND_URL}/api/command`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                command,
+                                lang: currentLang,
+                                mode,
+                                area: currentArea,
+                                coords: currentCoords,
+                                confirm: true
+                            })
+                        });
+                        if (res.ok) data = await res.json();
+                    } catch {}
+                }
+
+                if (!isSafeHttpUrl(data.url)) {
                     updatePipelineVisual(2, "NO MATCH", true);
                     return;
                 }
 
                 renderTranscript(mode, command, data);
+                speakReply(data.action || "");
                 if (emotionTokenDisplay) emotionTokenDisplay.textContent = "DIRECT REDIRECT";
                 updatePipelineVisual(4, "DIRECT NAV");
 
