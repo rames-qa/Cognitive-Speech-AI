@@ -70,7 +70,6 @@
                 Cognitive Speech AI
             </span>
         </div>
-
         <div class="flex flex-wrap items-center justify-center gap-6 mt-3 md:mt-0">
             <ul class="flex items-center gap-5 list-none text-sm font-medium">
                 <li><a href="#console" id="navLinkConsole" class="text-slate-300 hover:text-accentCyan transition-colors">Console</a></li>
@@ -79,7 +78,12 @@
             </ul>
             <div class="flex items-center gap-2 bg-surfaceBase px-3 py-1.5 rounded-xl border border-lineSoft">
                 <label for="langSelect" id="langLabel" class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">LN</label>
-                <select id="langSelect" class="bg-transparent text-slate-100 font-mono text-xs font-bold cursor-pointer outline-none"></select>
+                <select id="langSelect" class="bg-transparent text-slate-100 font-mono text-xs font-bold cursor-pointer outline-none">
+                    <option value="en" class="bg-surfaceCard text-white">EN</option>
+                    <option value="ta" class="bg-surfaceCard text-white">TA</option>
+                    <option value="hi" class="bg-surfaceCard text-white">HI</option>
+                    <option value="kn" class="bg-surfaceCard text-white">KN</option>
+                </select>
             </div>
         </div>
     </nav>
@@ -98,7 +102,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
                     <label class="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-3 py-1.5 rounded-lg border border-lineSoft">
-                        <input id="sameTabToggle" type="checkbox" class="accent-cyan-400 rounded">
+                        <input id="sameTabToggle" type="checkbox" checked class="accent-cyan-400 rounded">
                         <span>Same tab</span>
                     </label>
                     <div class="flex items-center gap-2 bg-surfaceBase/80 px-3 py-1.5 rounded-lg border border-lineSoft">
@@ -108,7 +112,7 @@
                 </div>
             </div>
 
-            <div id="voiceTranscript" class="bg-surfaceBase/90 p-4 rounded-2xl font-mono text-sm min-h-[140px] max-h-64 overflow-y-auto text-slate-200 border border-lineSoft space-y-2">
+            <div id="voiceTranscript" class="bg-surfaceBase/90 p-4 rounded-2xl font-mono text-sm min-h-[140px] max-h-64 overflow-y-auto text-slate-200 border border-lineSoft">
                 <span id="transcriptPlaceholder" class="text-slate-500 italic">
                     Say an app name (e.g., "Open my Gmail account", "Open Facebook", "Open Amazon", "Search YouTube for songs") or submit a text command below...
                 </span>
@@ -142,7 +146,7 @@
     </section>
 
     <section id="pipeline" class="max-w-7xl mx-auto w-full px-6 py-8">
-        <h2 class="text-xl md:text-2xl font-bold text-center mb-6 text-white tracking-tight">Architecture Pipeline Execution</h2>
+        <h2 class="text-xl md:text-2xl font-bold text-center mb-6 text-white tracking-tight">Recommended Architecture Pipeline Execution</h2>
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
                 <div>
@@ -359,378 +363,669 @@
                     footerText: "© 2026 ಕಾಗ್ನಿಟಿವ್ ಎಐ ಅಡ್ವಾನ್ಸಡ್ ವೆಬ್ ಪ್ರಾಜೆಕ್ಟ್"
                 }
             };
-
-            const SUPPORTED_LANGS = {
-                en: { label: "EN", bcp47: "en-IN" },
-                ta: { label: "TA", bcp47: "ta-IN" },
-                hi: { label: "HI", bcp47: "hi-IN" },
-                kn: { label: "KN", bcp47: "kn-IN" }
-            };
-
             const PLATFORMS = [
-                { name: "gmail", aliases: ["mail", "email", "inbox", "மெயில்", "ईमेल", "ಇಮೇಲ್"], url: "https://mail.google.com", search: q => `https://mail.google.com/mail/u/0/#search/${encodeURIComponent(q)}` },
-                { name: "youtube", aliases: ["yt", "videos", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್", "యూట్యూబ్", "യൂട്യൂബ്", "ইউটিউব"], url: "https://www.youtube.com", search: q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` },
-                { name: "amazon", aliases: ["shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್", "అమెజాన్", "ആമസോൺ", "আমাজন", "એમેઝોન", "ਐਮਾਜ਼ਾਨ", "ଆମାଜନ"], url: "https://www.amazon.in", search: q => `https://www.amazon.in/s?k=${encodeURIComponent(q)}` },
-                { name: "facebook", aliases: ["fb", "social", "பேஸ்புக்", "फेसबुक", "ಫೇಸ್ಬುಕ್"], url: "https://www.facebook.com", search: q => `https://www.facebook.com/search/top?q=${encodeURIComponent(q)}` },
-                { name: "github", aliases: ["git", "code", "repos"], url: "https://github.com", search: q => `https://github.com/search?q=${encodeURIComponent(q)}` },
-                { name: "google", aliases: ["search", "web", "கூகுள்", "गूगल", "ಗೂಗಲ್"], url: "https://www.google.com", search: q => `https://www.google.com/search?q=${encodeURIComponent(q)}` }
-            ];
+    // Shopping & E-Commerce
+    { name: "amazon", aliases: ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್", "అమెజాన్", "ആമസോൺ", "আমাজন", "એમેઝોન", "ਐਮਾਜ਼ਾਨ", "ଆମାଜନ", "অ্যামাজন"], base: "https://www.amazon.in/", search: "/s?k=" },
+    { name: "flipkart", aliases: ["flipkart shopping", "பிளிப்கார்ட்", "फ्लिपकार्ट", "ಫ್ಲಿಪ್‌ಕಾರ್ಟ್", "ఫ్లిప్‌కార్ట్"], base: "https://www.flipkart.com/", search: "/search?q=" },
+    { name: "myntra", aliases: ["fashion", "clothes", "clothing", "கடை", "कपड़े"], base: "https://www.myntra.com/", search: "" },
+    { name: "meesho", aliases: ["reselling"], base: "https://www.meesho.com/", search: "/search?q=" },
+    { name: "ajio", aliases: ["fashion shopping"], base: "https://www.ajio.com/", search: "/search/?text=" },
+    { name: "nykaa", aliases: ["beauty", "cosmetics", "skincare"], base: "https://www.nykaa.com/", search: "/search/result/?q=" },
+    { name: "ebay", aliases: [], base: "https://www.ebay.com/", search: "/sch/i.html?_nkw=" },
+    { name: "walmart", aliases: [], base: "https://www.walmart.com/", search: "/search?q=" },
+    { name: "aliexpress", aliases: [], base: "https://www.aliexpress.com/", search: "/w/wholesale-" },
+    { name: "etsy", aliases: [], base: "https://www.etsy.com/", search: "/search?q=" },
+    { name: "play store", aliases: ["google play store", "google play", "playstore", "apps"], base: "https://play.google.com/store", search: "/search?q=" },
 
+    // Food, Grocery & Delivery
+    { name: "zomato", aliases: ["food", "restaurants", "biryani", "சொமேட்டோ", "ज़ोमैटो", "ಜೊಮ್ಯಾಟೊ", "జొమాటో"], base: "https://www.zomato.com/", search: "/india?q=" },
+    { name: "swiggy", aliases: ["ஸ்விகி", "स्विगी", "ಸ್ವಿಗ್ಗಿ", "స్విగ్గీ"], base: "https://www.swiggy.com/", search: "/search?query=" },
+    { name: "blinkit", aliases: ["instant grocery", "grocery delivery", "quick commerce"], base: "https://blinkit.com/", search: "/s/?q=" },
+    { name: "zepto", aliases: ["10 minute grocery"], base: "https://www.zeptonow.com/", search: "/search?query=" },
+    { name: "bigbasket", aliases: ["groceries", "kirana"], base: "https://www.bigbasket.com/", search: "/ps/?q=" },
+    { name: "ubereats", aliases: ["uber eats"], base: "https://www.ubereats.com/", search: "/search?q=" },
+    { name: "doordash", aliases: [], base: "https://www.doordash.com/", search: "/search/store/" },
+
+    // New-City / Nearby Essential Places (Maps Direct Search)
+    { name: "nearby schools", aliases: ["schools near me", "nearby school", "பள்ளிகள்", "स्कूल", "ಶಾಲೆಗಳು", "పాఠశాలలు", "സ്കൂളുകൾ", "શાળાઓ", "স্কুল"], base: "https://www.google.com/maps/search/", search: "schools+near+" },
+    { name: "nearby colleges", aliases: ["colleges near me", "nearby college", "universities near me", "கல்லூரிகள்", "कॉलेज", "ಕಾಲೇಜುಗಳು", "కళాశాలలు", "കോളേജുകൾ", "કોલેજો"], base: "https://www.google.com/maps/search/", search: "colleges+near+" },
+    { name: "nearby hospitals", aliases: ["hospitals near me", "nearby hospital", "emergency hospital", "மருத்துவமனைகள்", "अस्पताल", "ಆಸ್ಪತ್ರೆಗಳು", "ఆసుపత్రులు", "ആശുപത്രികൾ", "હોસ્પિટલો", "হাসপাতাল"], base: "https://www.google.com/maps/search/", search: "hospitals+near+" },
+    { name: "nearby medical shops", aliases: ["medical shops near me", "pharmacy near me", "chemist near me", "மருந்தகங்கள்", "मेडिकल स्टोर", "ಮೆಡಿಕಲ್ ಶಾಪ್", "మెడికల్ షాప్", "മെഡിക്കൽ ഷോപ്പ്", "મેડિકલ સ્ટોર"], base: "https://www.google.com/maps/search/", search: "medical+shops+pharmacy+near+" },
+    { name: "nearby grocery shops", aliases: ["grocery near me", "grocery shop", "supermarket near me", "மளிகை கடை", "किराना दुकान", "ಕಿರಾಣಿ ಅಂಗಡಿ", "కిరాణా దుకాణం", "പലചരക്ക് കട", "કરિયાણાની દુકાન"], base: "https://www.google.com/maps/search/", search: "grocery+shops+near+" },
+    { name: "nearby vegetable markets", aliases: ["vegetable market near me", "sabzi mandi", "fruits and vegetables near me", "காய்கறி சந்தை", "सब्जी मंडी", "ತರಕಾರಿ ಮಾರುಕಟ್ಟೆ", "కూరగాయల మార్కెట్", "പച്ചക്കറി മാർക്കറ്റ്", "શાકભાજી બજાર"], base: "https://www.google.com/maps/search/", search: "vegetable+markets+near+" },
+
+    // Communication & Social Media
+    { name: "gmail", aliases: ["google mail", "email", "mail", "inbox", "ஜிமெயில்", "जीमेल", "ಜಿಮೇಲ್", "ఇమెయిల్", "ഇമെയിൽ", "ઈમેઈલ", "ইমেইল"], base: "https://mail.google.com/mail/u/0/", search: "#search/" },
+    { name: "outlook", aliases: ["microsoft mail", "hotmail"], base: "https://outlook.live.com/", search: "/mail/0/search/" },
+    { name: "yahoo_mail", aliases: ["yahoo mail"], base: "https://mail.yahoo.com/", search: "/d/search/keyword=" },
+    { name: "facebook", aliases: ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್", "ఫేస్‌బుక్", "ഫേസ്ബുക്ക്", "ફેસબુક"], base: "https://www.facebook.com/", search: "/search/top/?q=" },
+    { name: "instagram", aliases: ["insta", "reels"], base: "https://www.instagram.com/", search: "/explore/search/keyword/?q=" },
+    { name: "whatsapp", aliases: ["whatsapp web", "message", "chat", "வாட்ஸ்அப்", "व्हाट्सएप"], base: "https://web.whatsapp.com/", search: "" },
+    { name: "telegram", aliases: ["tg"], base: "https://web.telegram.org/", search: "" },
+    { name: "messenger", aliases: [], base: "https://www.messenger.com/", search: "" },
+    { name: "x", aliases: ["twitter"], base: "https://x.com/", search: "/search?q=" },
+    { name: "threads", aliases: [], base: "https://www.threads.com/", search: "/search?q=" },
+    { name: "pinterest", aliases: [], base: "https://www.pinterest.com/", search: "/search/pins/?q=" },
+    { name: "snapchat", aliases: [], base: "https://www.snapchat.com/", search: "" },
+
+    // Video, Music & Entertainment
+    { name: "youtube", aliases: ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್", "యూట్యూబ్", "യൂട്യൂബ്", "યુટ્યુબ", "ইউটিউব"], base: "https://www.youtube.com/", search: "/results?search_query=" },
+    { name: "youtube tv", aliases: ["youtube television", "youtube live tv"], base: "https://tv.youtube.com/", search: "" },
+    { name: "spotify", aliases: ["podcasts"], base: "https://open.spotify.com/", search: "/search/" },
+    { name: "netflix", aliases: [], base: "https://www.netflix.com/", search: "/search?q=" },
+    { name: "prime_video", aliases: ["prime video", "amazon prime"], base: "https://www.primevideo.com/", search: "/search/ref=atv_nb_sr?phrase=" },
+    { name: "hotstar", aliases: ["jiohotstar", "jio hotstar"], base: "https://www.hotstar.com/", search: "/in/search?q=" },
+    { name: "apple_music", aliases: ["apple music"], base: "https://music.apple.com/", search: "/search?term=" },
+    { name: "soundcloud", aliases: [], base: "https://soundcloud.com/", search: "/search?q=" },
+    { name: "twitch", aliases: [], base: "https://www.twitch.tv/", search: "/search?term=" },
+
+    // Search, Knowledge & News
+    { name: "google", aliases: ["google search", "web search", "கூகுள்", "गूगल", "ಗೂಗಲ್"], base: "https://www.google.com/", search: "/search?q=" },
+    { name: "bing", aliases: [], base: "https://www.bing.com/", search: "/search?q=" },
+    { name: "duckduckgo", aliases: [], base: "https://duckduckgo.com/", search: "/?q=" },
+    { name: "news", aliases: ["google news", "world news", "global news", "breaking news", "latest news", "current affairs", "செய்திகள்", "समाचार", "ಸುದ್ದಿ"], base: "https://news.google.com/", search: "/search?q=" },
+    { name: "wikipedia", aliases: ["wiki"], base: "https://en.wikipedia.org/", search: "/wiki/Special:Search?search=" },
+    { name: "reddit", aliases: [], base: "https://www.reddit.com/", search: "/search/?q=" },
+    { name: "quora", aliases: [], base: "https://www.quora.com/", search: "/search?q=" },
+
+    // Software Development & AI
+    { name: "github", aliases: ["கிட்ஹப்", "गिटहब"], base: "https://github.com/", search: "/search?q=" },
+    { name: "stackoverflow", aliases: ["stack overflow"], base: "https://stackoverflow.com/", search: "/search?q=" },
+    { name: "gitlab", aliases: [], base: "https://gitlab.com/", search: "/search?search=" },
+    { name: "bitbucket", aliases: [], base: "https://bitbucket.org/", search: "/repo/all?name=" },
+    { name: "huggingface", aliases: ["hugging face"], base: "https://huggingface.co/", search: "/search/full-text?q=" },
+    { name: "kaggle", aliases: [], base: "https://www.kaggle.com/", search: "/search?q=" },
+    { name: "openai", aliases: ["chatgpt", "ai assistant"], base: "https://platform.openai.com/", search: "" },
+    { name: "claude", aliases: [], base: "https://claude.ai/", search: "" },
+    { name: "gemini", aliases: [], base: "https://gemini.google.com/", search: "" },
+
+    // Professional & Productivity
+    { name: "linkedin", aliases: ["லிங்க்டுஇன்", "लिंक्डइन"], base: "https://www.linkedin.com/", search: "/search/results/all/?keywords=" },
+    { name: "microsoft_teams", aliases: ["microsoft teams", "teams"], base: "https://teams.microsoft.com/", search: "" },
+    { name: "slack", aliases: [], base: "https://slack.com/", search: "" },
+    { name: "notion", aliases: [], base: "https://www.notion.so/", search: "" },
+    { name: "trello", aliases: [], base: "https://trello.com/", search: "/search?q=" },
+    { name: "asana", aliases: [], base: "https://app.asana.com/", search: "" },
+    { name: "google maps", aliases: ["maps", "navigation", "directions", "வரைபடம்", "नक्शा", "ನಕ್ಷೆ"], base: "https://www.google.com/maps", search: "/search/" },
+    { name: "google drive", aliases: ["drive"], base: "https://drive.google.com/drive/u/0/", search: "/drive/search?q=" },
+    { name: "google calendar", aliases: ["calendar", "schedule"], base: "https://calendar.google.com/calendar/u/0/r", search: "/calendar/u/0/r/search?q=" },
+    { name: "google meet", aliases: ["meet"], base: "https://meet.google.com/", search: "" },
+    { name: "google photos", aliases: ["photos"], base: "https://photos.google.com/", search: "" },
+    { name: "google docs", aliases: ["docs"], base: "https://docs.google.com/document/u/0/", search: "" },
+    { name: "google sheets", aliases: ["sheets"], base: "https://sheets.google.com/", search: "" },
+    { name: "dropbox", aliases: [], base: "https://www.dropbox.com/", search: "/home" },
+
+    // Travel, Transport, Ride-Hailing & Hotel
+    { name: "rapido", aliases: ["bike taxi", "auto ride", "rapido bike", "ராபிடோ", "रैपिडो", "ರಾಪಿಡೊ"], base: "https://www.rapido.bike/", search: "" },
+    { name: "ola", aliases: ["ola cabs", "ola electric", "ஓலா", "ओला", "ಓಲಾ"], base: "https://www.olacabs.com/", search: "" },
+    { name: "uber", aliases: ["cab", "taxi", "auto", "ஊபர்", "उबर", "ಊಬರ್"], base: "https://www.uber.com/", search: "" },
+    { name: "redbus", aliases: ["bus", "bus booking", "பஸ்", "बस"], base: "https://www.redbus.in/", search: "" },
+    { name: "irctc", aliases: ["train", "railway", "ரயில்"], base: "https://www.irctc.co.in/", search: "/nget/train-search" },
+    { name: "makemytrip", aliases: ["flight booking", "hotel booking"], base: "https://www.makemytrip.com/", search: "" },
+    { name: "goibibo", aliases: [], base: "https://www.goibibo.com/", search: "" },
+    { name: "booking", aliases: ["booking.com"], base: "https://www.booking.com/", search: "/searchresults.html?ss=" },
+    { name: "airbnb", aliases: [], base: "https://www.airbnb.com/", search: "/s/" },
+    { name: "skyscanner", aliases: [], base: "https://www.skyscanner.co.in/", search: "/transport/flights/" },
+    { name: "tripadvisor", aliases: [], base: "https://www.tripadvisor.com/", search: "/Search?q=" },
+
+    // Banking & Financial Services
+    { name: "sbi", aliases: ["state bank of india", "yono"], base: "https://www.onlinesbi.sbi/", search: "" },
+    { name: "hdfc", aliases: ["hdfc bank"], base: "https://www.hdfcbank.com/", search: "" },
+    { name: "icici", aliases: ["icici bank"], base: "https://www.icicibank.com/", search: "" },
+    { name: "axis", aliases: ["axis bank"], base: "https://www.axisbank.com/", search: "" },
+    { name: "phonepe", aliases: ["upi", "phone pe"], base: "https://www.phonepe.com/", search: "" },
+    { name: "paytm", aliases: ["wallet"], base: "https://paytm.com/", search: "" },
+    { name: "razorpay", aliases: [], base: "https://razorpay.com/", search: "" },
+    { name: "gpay", aliases: ["google pay", "tez"], base: "https://pay.google.com/", search: "" },
+
+    // Healthcare & Medical
+    { name: "practo", aliases: ["doctor", "hospital", "telehealth"], base: "https://www.practo.com/", search: "/search" },
+    { name: "apollo", aliases: ["apollo healthcare", "apollo 247"], base: "https://www.apollo247.com/", search: "" },
+    { name: "tata_1mg", aliases: ["tata 1mg", "medicine", "pharmacy"], base: "https://www.1mg.com/", search: "/search/all?name=" },
+    { name: "pharmeasy", aliases: [], base: "https://pharmeasy.in/", search: "/search/all?name=" },
+    { name: "netmeds", aliases: [], base: "https://www.netmeds.com/", search: "/catalogsearch/result?q=" },
+    { name: "webmd", aliases: [], base: "https://www.webmd.com/", search: "/search/search_results/default.aspx?query=" },
+
+    // Education & Learning
+    { name: "coursera", aliases: [], base: "https://www.coursera.org/", search: "/search?query=" },
+    { name: "udemy", aliases: [], base: "https://www.udemy.com/", search: "/courses/search/?q=" },
+    { name: "edx", aliases: [], base: "https://www.edx.org/", search: "/search?q=" },
+    { name: "w3schools", aliases: [], base: "https://www.w3schools.com/", search: "" },
+    { name: "geeksforgeeks", aliases: ["gfg"], base: "https://www.geeksforgeeks.org/", search: "/?s=" },
+
+    // Weather & Utilities
+    { name: "weather", aliases: ["forecast", "temperature", "வானிலை", "मौसम", "ಹವಾಮಾನ"], base: "https://weather.com/", search: "/weather/today/l/" },
+    { name: "timeanddate", aliases: ["world time", "timezone"], base: "https://www.timeanddate.com/", search: "/worldclock/" },
+    { name: "speedtest", aliases: ["internet speed", "network test"], base: "https://www.speedtest.net/", search: "" },
+
+    // Government & Digital Services - India
+    { name: "uidai", aliases: ["id verification", "identity portal"], base: "https://uidai.gov.in/", search: "" },
+    { name: "digilocker", aliases: ["documents", "certificates"], base: "https://www.digilocker.gov.in/", search: "" },
+    { name: "incometax", aliases: ["income tax", "itr"], base: "https://www.incometax.gov.in/", search: "/iec/foportal/" },
+    { name: "passport", aliases: ["passport seva"], base: "https://www.passportindia.gov.in/", search: "" },
+    { name: "parivahan", aliases: ["driving licence", "vehicle registration", "rc status"], base: "https://parivahan.gov.in/", search: "" },
+
+    // IoT, Smart Home & Cloud
+    { name: "google_home", aliases: ["google home", "smart home"], base: "https://home.google.com/", search: "" },
+    { name: "home_assistant", aliases: ["home assistant"], base: "https://www.home-assistant.io/", search: "" },
+    { name: "aws", aliases: ["amazon cloud"], base: "https://aws.amazon.com/", search: "/search/" },
+    { name: "azure", aliases: [], base: "https://azure.microsoft.com/", search: "" },
+    { name: "google_cloud", aliases: ["google cloud", "gcp"], base: "https://cloud.google.com/", search: "" }
+];
             let currentLang = "en";
-            let isListening = false;
-            let recognition = null;
-            let audioCtx = null;
-            let analyser = null;
-            let micStream = null;
-            let animFrameId = null;
-
-            const els = {
-                langSelect: document.getElementById("langSelect"),
-                backendBadge: document.getElementById("backendBadge"),
-                btnVoiceTrigger: document.getElementById("btnVoiceTrigger"),
-                voiceText: document.getElementById("voiceText"),
-                voiceStatusDot: document.getElementById("voiceStatusDot"),
-                voiceStatusText: document.getElementById("voiceStatusText"),
-                voiceModuleStatus: document.getElementById("voiceModuleStatus"),
-                voiceTranscript: document.getElementById("voiceTranscript"),
-                textCommandForm: document.getElementById("textCommandForm"),
-                textCommandInput: document.getElementById("textCommandInput"),
-                sameTabToggle: document.getElementById("sameTabToggle"),
-                eqBars: Array.from(document.querySelectorAll(".eq-bar")),
-                liveDecibel: document.getElementById("liveDecibel"),
-                liveSampleRate: document.getElementById("liveSampleRate"),
-                emotionTokenDisplay: document.getElementById("emotionTokenDisplay"),
-                pipeStages: [1, 2, 3, 4, 5].map(i => document.getElementById(`pipeStage${i}`))
-            };
-
-            function hydrateLanguageSelect() {
-                els.langSelect.innerHTML = "";
-                Object.entries(SUPPORTED_LANGS).forEach(([code, meta]) => {
-                    const opt = document.createElement("option");
-                    opt.value = code;
-                    opt.textContent = meta.label;
-                    opt.className = "bg-surfaceCard text-white";
-                    els.langSelect.appendChild(opt);
-                });
-                els.langSelect.value = currentLang;
-            }
-
-            function applyLocalization(lang) {
-                currentLang = LocalizationMatrix[lang] ? lang : "en";
+            const langSelect = document.getElementById("langSelect");
+            langSelect?.addEventListener("change", (e) => {
+                currentLang = e.target.value;
                 const dict = LocalizationMatrix[currentLang];
-                Object.entries(dict).forEach(([id, text]) => {
-                    const target = document.getElementById(id);
-                    if (target) target.textContent = text;
-                });
-                els.voiceText.textContent = isListening ? dict.voiceTextStop : dict.voiceTextInit;
-                els.voiceStatusText.textContent = isListening ? dict.voiceStatusActive : dict.voiceStatusOffline;
-                if (recognition) recognition.lang = SUPPORTED_LANGS[currentLang].bcp47;
-            }
-
-            function checkBackendEngine() {
-                if (!BACKEND_URL) {
-                    els.backendBadge.textContent = "LOCAL-CORE";
-                    els.backendBadge.className = "text-[11px] font-mono font-bold text-accentEmerald";
-                    return;
+                if (!dict) return;
+                for (const [k, v] of Object.entries(dict)) {
+                    const el = document.getElementById(k);
+                    if (el) el.textContent = v;
                 }
-                fetch(`${BACKEND_URL}/health`, { method: "GET" })
-                    .then(r => {
-                        els.backendBadge.textContent = r.ok ? "ONLINE" : "DEGRADED";
-                        els.backendBadge.className = r.ok
-                            ? "text-[11px] font-mono font-bold text-accentEmerald"
-                            : "text-[11px] font-mono font-bold text-accentAmber";
-                    })
-                    .catch(() => {
-                        els.backendBadge.textContent = "OFFLINE";
-                        els.backendBadge.className = "text-[11px] font-mono font-bold text-accentRose";
-                    });
-            }
+            });
 
-            function logTranscript(label, message, tone = "text-slate-200") {
-                const placeholder = document.getElementById("transcriptPlaceholder");
-                if (placeholder) placeholder.remove();
+            const backendBadge = document.getElementById("backendBadge");
+            const sameTabToggle = document.getElementById("sameTabToggle");
+            const voiceTranscript = document.getElementById("voiceTranscript");
+            const voiceStatusText = document.getElementById("voiceStatusText");
+            const voiceStatusDot = document.getElementById("voiceStatusDot");
+            const voiceModuleStatus = document.getElementById("voiceModuleStatus");
+            const emotionTokenDisplay = document.getElementById("emotionTokenDisplay");
+            const pipeStages = [1, 2, 3, 4, 5].map((n) => document.getElementById(`pipeStage${n}`));
+            const langCodes = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", kn: "kn-IN" };
+            let isListening = false;
+            let backendOnline = false;
 
-                const row = document.createElement("div");
-                const stamp = new Date().toLocaleTimeString([], { hour12: false });
-                row.className = `flex flex-wrap gap-2 items-baseline ${tone}`;
-                row.innerHTML = `<span class="text-slate-500 text-xs">[${stamp}]</span><span class="font-bold text-accentCyan">${label}:</span><span class="break-words">${message}</span>`;
-                els.voiceTranscript.appendChild(row);
-                els.voiceTranscript.scrollTop = els.voiceTranscript.scrollHeight;
-            }
-
-            function setPipelineStage(stageIndex, statusText, active = true) {
-                els.pipeStages.forEach((el, idx) => {
-                    if (idx + 1 < stageIndex) {
-                        el.textContent = "DONE";
-                        el.className = "mt-3 text-[11px] font-mono text-accentEmerald border-t border-lineSoft/70 pt-2";
-                    } else if (idx + 1 === stageIndex) {
-                        el.textContent = statusText;
-                        el.className = active
-                            ? "mt-3 text-[11px] font-mono text-accentCyan border-t border-lineSoft/70 pt-2"
-                            : "mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2";
+            const updatePipelineVisual = (stageIndex, statusText, isError = false) => {
+                pipeStages.forEach((stage, idx) => {
+                    if (!stage) return;
+                    if (idx < stageIndex) {
+                        stage.textContent = "PASSED";
+                        stage.className = "mt-3 text-[11px] font-mono text-accentEmerald font-bold border-t border-lineSoft/70 pt-2";
+                    } else if (idx === stageIndex) {
+                        stage.textContent = statusText;
+                        stage.className = isError
+                            ? "mt-3 text-[11px] font-mono text-accentRose font-bold border-t border-lineSoft/70 pt-2 animate-pulse"
+                            : "mt-3 text-[11px] font-mono text-accentCyan font-bold border-t border-lineSoft/70 pt-2 animate-pulse";
+                    } else {
+                        stage.textContent = "WAITING";
+                        stage.className = "mt-3 text-[11px] font-mono text-slate-600 border-t border-lineSoft/70 pt-2";
                     }
                 });
+            };
+
+            const setBackendBadge = (online) => {
+                backendOnline = online;
+                if (!backendBadge) return;
+                backendBadge.textContent = online ? "FLASK ONLINE" : "CLIENT ROUTER";
+                backendBadge.className = online
+                    ? "text-[11px] font-mono font-bold text-accentEmerald"
+                    : "text-[11px] font-mono font-bold text-accentAmber";
+            };
+
+            (async () => {
+                try {
+                    const controller = new AbortController();
+                    const t = setTimeout(() => controller.abort(), 1200);
+                    const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
+                    clearTimeout(t);
+                    setBackendBadge(res.ok);
+                } catch {
+                    setBackendBadge(false);
+                }
+            })();
+
+            const isSafeHttpUrl = (url) => {
+                try {
+                    const u = new URL(url);
+                    return u.protocol === "https:" || u.protocol === "http:";
+                } catch {
+                    return false;
+                }
+            };
+
+            const buildSearchUrl = (route, query) => {
+                const base = route.base.replace(/\/$/, "");
+                const search = route.search || "";
+                if (!query || !search) return route.base;
+                const encoded = route.name === "gmail"
+                    ? encodeURIComponent(query)
+                    : encodeURIComponent(query).replace(/%20/g, "+");
+                const sep = search.startsWith("#") || search.startsWith("/") ? "" : "/";
+                return `${base}${sep}${search}${encoded}`;
+            };
+            let currentArea = "India";
+            let currentCoords = null;
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        const { latitude: lat, longitude: lon } = pos.coords;
+                        currentCoords = { lat, lon };
+                        try {
+                            const res = await fetch(
+                                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`
+                            );
+                            const data = await res.json();
+                            currentArea =
+                                data?.address?.suburb ||
+                                data?.address?.neighbourhood ||
+                                data?.address?.city ||
+                                data?.address?.town ||
+                                data?.address?.county ||
+                                currentArea;
+                        } catch {}
+                    },
+                    () => {},
+                    { timeout: 3000, maximumAge: 60000 }
+                );
             }
 
-            function resolveIntent(rawText) {
-                const clean = rawText.trim();
-                const lower = clean.toLowerCase();
+            const NEARBY_MAP = [
+                { keys: ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল"], q: "schools" },
+                { keys: ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ"], q: "colleges" },
+                { keys: ["hospital", "hospitals", "clinic", "மருத்துவமனை", "अस्पताल", "ಆಸ್ಪತ್ರೆ", "ఆసుపత్రి", "ആശുപത്രി", "હોસ્પિટલ", "হাসপাতাল"], q: "hospitals" },
+                { keys: ["medical", "pharmacy", "chemist", "medicine", "மருந்தகம்", "मेडिकल", "ಮೆಡಿಕಲ್", "మెడికల్", "മെഡിക്കൽ", "મેડિકલ"], q: "medical shops pharmacy" },
+                { keys: ["grocery", "groceries", "supermarket", "kirana", "மளிகை", "किराना", "ಕಿರಾಣಿ", "కిరాణా", "പലചരക്ക്", "કરિયાણા"], q: "grocery shops" },
+                { keys: ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], q: "vegetable markets" }
+            ];
 
-                for (const platform of PLATFORMS) {
-                    const terms = [platform.name, ...platform.aliases];
-                    const matched = terms.some(t => lower.includes(t.toLowerCase()));
-                    if (!matched) continue;
+          function resolveNearbyLocation(rawCommand) {
+          const text = String(rawCommand || "").trim();
+          const lower = text.toLowerCase();
 
-                    const searchMatch = clean.match(/(?:search|find|play|lookup)\s+(?:for\s+)?(.+?)(?:\s+on\s+\w+)?$/i);
-                    const query = searchMatch ? searchMatch[1].replace(new RegExp(`\\b${platform.name}\\b`, "ig"), "").trim() : "";
+                const hasNearbyCue =
+                    /(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি)/i.test(lower) ||
+                    /\b(?:in|at|near|around)\s+\S+/i.test(lower);
+
+                if (!hasNearbyCue) return null;
+
+                const locMatch = text.match(/(?:^|\s)(?:in|at|near|around)\s+([^\n,?.!]{2,50})$/i);
+                const explicitArea = locMatch
+                    ? locMatch[1].replace(/\b(please|now|today)\b/gi, "").trim()
+                    : "";
+
+                const area = explicitArea || currentArea;
+
+                for (const item of NEARBY_MAP) {
+                    if (item.keys.some((k) => lower.includes(k.toLowerCase()))) {
+                        const query = encodeURIComponent(`${item.q} near ${area}`);
+                        const coordsSuffix = !explicitArea && currentCoords
+                            ? `/@${currentCoords.lat},${currentCoords.lon},14z`
+                            : "";
+                        return {
+                            status: "success",
+                            intent: "NEARBY_PLACES",
+                            action: `Finding ${item.q} near ${area}`,
+                            url: `https://www.google.com/maps/search/${query}${coordsSuffix}`
+                        };
+                    }
+                }
+
+                return null;
+            }
+          const resolveClientCommand = (rawCommand) => {
+                const original = String(rawCommand || "").trim();
+                if (!original) return null;
+
+                // 1. Nearby / location-aware Google Maps search
+                const nearby = resolveNearbyLocation(original);
+                if (nearby) return nearby;
+                // 2. Direct URL
+                const urlMatch = original.match(/https?:\/\/\S+/i);
+                if (urlMatch) {
+                    const u = urlMatch[0].replace(/[.,!?]+$/, "");
+                    if (isSafeHttpUrl(u)) {
+                        return { status: "success", intent: "DIRECT_URL", action: `Opening ${u}`, url: u };
+                    }
+                }
+                // 3. Direct domain (e.g., "github.com")
+                const domainMatch = original.match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)+\.[a-z]{2,}(?:\/\S*)?)\b/i);
+                if (domainMatch && !/\b(search|find|play|look up)\b/i.test(original)) {
+                    const u = `https://${domainMatch[1].replace(/[.,!?]+$/, "")}`;
+                    return { status: "success", intent: "DIRECT_DOMAIN", action: `Opening ${u}`, url: u };
+                }
+                // 4. Platform match + automatic keyword extraction & search
+                const normalized = original.toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ");
+                const routes = PLATFORMS
+                    .flatMap(route => [route.name, ...(route.aliases || [])].map(label => ({ label, route })))
+                    .sort((a, b) => b.label.length - a.label.length);
+
+                for (const { label, route } of routes) {
+                    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const isAscii = /^[a-z0-9._\s-]+$/i.test(label);
+                    const pattern = isAscii
+                        ? new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i")
+                        : new RegExp(escaped, "i");
+                    const match = normalized.match(pattern);
+                    if (!match) continue;
+
+                    const remainder = normalized
+                        .replace(match[0], " ")
+                        .replace(/^(please|open|launch|start|go to|navigate to|visit|show|search|find|play|look up)\s+/i, "")
+                        .replace(/\b(please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
+                        .replace(/\s+/g, " ")
+                        .trim();
+
+                    const canSearch = Boolean(remainder && route.search && route.search !== "/");
+                    const url = canSearch ? buildSearchUrl(route, remainder) : route.base;
 
                     return {
-                        intent: query ? "SEARCH" : "OPEN",
-                        target: platform.name,
-                        url: query ? platform.search(query) : platform.url,
-                        query
+                        status: "success",
+                        intent: canSearch ? `SEARCH_${route.name.toUpperCase()}` : `OPEN_${route.name.toUpperCase()}`,
+                        action: canSearch
+                            ? `Opening ${route.name} and searching for "${remainder}"`
+                            : `Opening ${route.name}`,
+                        url
                     };
                 }
-
-                return {
-                    intent: "SEARCH",
-                    target: "google",
-                    url: `https://www.google.com/search?q=${encodeURIComponent(clean)}`,
-                    query: clean
-                };
-            }
-
-            function executeCommand(rawText, source = "TEXT") {
-                if (!rawText || !rawText.trim()) return;
-
-                setPipelineStage(1, "CAPTURED");
-                setPipelineStage(2, "TOKENIZED");
-                logTranscript(source, rawText.trim());
-
-                const resolved = resolveIntent(rawText);
-                setPipelineStage(3, resolved.target.toUpperCase());
-
-                const summary = resolved.intent === "SEARCH"
-                    ? `Searching ${resolved.target} for "${resolved.query}"`
-                    : `Opening ${resolved.target}`;
-                logTranscript("INTENT", `${summary} -> <a href="${resolved.url}" target="${els.sameTabToggle.checked ? "_self" : "_blank"}" rel="noopener noreferrer" class="underline text-accentEmerald">${resolved.url}</a>`, "text-accentEmerald");
-
-                els.emotionTokenDisplay.textContent = `EXEC: ${resolved.target.toUpperCase()}`;
-                els.emotionTokenDisplay.className = "font-mono text-xl font-bold text-accentCyan transition-all duration-300";
-
-                setPipelineStage(4, "DISPATCHED");
-                setPipelineStage(5, "COMPLETED");
-
-                if ("speechSynthesis" in window) {
-                    const utter = new SpeechSynthesisUtterance(summary);
-                    utter.lang = SUPPORTED_LANGS[currentLang].bcp47;
-                    window.speechSynthesis.cancel();
-                    window.speechSynthesis.speak(utter);
+                // 5. Bare single-word domain guess (e.g., "open canva")
+                const bare = normalized
+                    .replace(/^(open|launch|go to|visit|start|show)\s+/i, "")
+                    .replace(/\b(please|my|the|a|an|account|app|application|website|site|portal|page)\b/g, " ")
+                    .replace(/\s+/g, "")
+                    .trim();
+                if (/^[a-z0-9-]{2,30}$/.test(bare)) {
+                    return {
+                        status: "success",
+                        intent: "GUESS_DOMAIN",
+                        action: `Opening https://${bare}.com`,
+                        url: `https://${bare}.com`
+                    };
                 }
+                // 6. Global Google search fallback
+                return {
+                    status: "success",
+                    intent: "GLOBAL_WEB_SEARCH",
+                    action: `Searching Google for "${original}"`,
+                    url: `https://www.google.com/search?q=${encodeURIComponent(original)}`
+                };
+            }; 
+            const speakReply = (text) => {
+                if (!("speechSynthesis" in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = langCodes[currentLang] || "en-IN";
+                window.speechSynthesis.speak(utter);
+            };
 
-                if (BACKEND_URL) {
-                    fetch(`${BACKEND_URL}/api/intent`, {
+            const confirmHighRiskAction = (data, command, mode) => {
+                const payload = data.confirmation_payload || {};
+                const summary = payload.summary || data.action || "Confirm this action?";
+                const target = payload.target || data.intent || "Action";
+                const accepted = window.confirm(
+                    `Confirmation Required [${data.intent}]\nTarget: ${target}\n${summary}\n\nProceed?`
+                );
+
+                if (data.confirmation_id) {
+                    fetch(`${BACKEND_URL}/api/confirmations/${encodeURIComponent(data.confirmation_id)}`, {
                         method: "POST",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ text: rawText.trim(), lang: currentLang, resolved })
+                        body: JSON.stringify({ approved: accepted })
                     }).catch(() => {});
                 }
 
-                window.setTimeout(() => {
-                    if (els.sameTabToggle.checked) {
-                        window.location.href = resolved.url;
-                    } else {
-                        window.open(resolved.url, "_blank", "noopener,noreferrer");
-                    }
-                }, 450);
+                if (!accepted) {
+                    renderTranscript(mode, command, {
+                        intent: data.intent,
+                        action: "Action cancelled by user."
+                    });
+                    updatePipelineVisual(4, "CANCELLED", true);
+                    return false;
+                }
+                return true;
+            };
+            const navigateToUrl = (url, forceSameTab = false) => {
+                if (!url || !isSafeHttpUrl(url)) return { redirected: false, blocked: false };
+                if (forceSameTab || sameTabToggle?.checked) {
+                    window.location.assign(url);
+                    return { redirected: true, blocked: false };
+                }
+                const win = window.open(url, "_blank", "noopener,noreferrer");
+                if (!win) {
+                    window.location.assign(url);
+                    return { redirected: true, blocked: false };
+                }
+                return { redirected: true, blocked: false };
+            };
+
+            const renderTranscript = (mode, command, data) => {
+                voiceTranscript.textContent = "";
+                [
+                    { cls: "text-accentCyan", text: `Incoming Command [${mode}]: ${command}` },
+                    { cls: "text-accentViolet mt-1", text: `Intent Category: ${data.intent || "DIRECT_ROUTE"}` },
+                    { cls: "text-accentEmerald mt-2", text: `Execution Response: ${data.action || "Opening target..."}` },
+                ].forEach(({ cls, text }) => {
+                    const div = document.createElement("div");
+                    div.className = cls;
+                    div.textContent = text;
+                    voiceTranscript.appendChild(div);
+                });
+                if (data.url && isSafeHttpUrl(data.url)) {
+                    const a = document.createElement("a");
+                    a.href = data.url;
+                    a.target = sameTabToggle?.checked ? "_self" : "_blank";
+                    a.rel = "noopener noreferrer";
+                    a.textContent = `Open Action Link: ${data.url}`;
+                    a.className = "block mt-3 text-accentCyan underline text-xs font-mono hover:text-white";
+                    voiceTranscript.appendChild(a);
+                }
+            };
+                async function processPipelineCommand(command, mode = "VOICE") {
+                updatePipelineVisual(0, `${mode} INPUT READY`);
+                updatePipelineVisual(1, "TRANSCRIBING");
+                updatePipelineVisual(2, "INTENT ROUTING");
+                updatePipelineVisual(3, "DISPATCHING");
+                if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
+
+                let data = null;
+                if (backendOnline) {
+                    try {
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 2500);
+                        const res = await fetch(`${BACKEND_URL}/api/command`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                command,
+                                lang: currentLang,
+                                mode,
+                                area: currentArea,
+                                coords: currentCoords
+                            }),
+                            signal: controller.signal
+                        });
+                        clearTimeout(timeoutId);
+                        if (res.ok) {
+                            const json = await res.json();
+                            if (
+                                json &&
+                                json.status !== "error" &&
+                                (json.requires_confirmation || isSafeHttpUrl(json.url))
+                            ) {
+                                data = json;
+                            }
+                        }
+                    } catch {}
+                }
+
+                if (!data) {
+                    data = resolveClientCommand(command);
+                }
+
+                if (!data) {
+                    updatePipelineVisual(2, "NO MATCH", true);
+                    return;
+                }
+
+                if (data.requires_confirmation) {
+                    renderTranscript(mode, command, data);
+                    if (emotionTokenDisplay) emotionTokenDisplay.textContent = "AWAITING CONFIRM";
+                    updatePipelineVisual(3, "CONFIRM GATE");
+                    speakReply(data.action || "Confirmation required.");
+
+                    const approved = confirmHighRiskAction(data, command, mode);
+                    if (!approved) return;
+
+                    try {
+                        const res = await fetch(`${BACKEND_URL}/api/command`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                command,
+                                lang: currentLang,
+                                mode,
+                                area: currentArea,
+                                coords: currentCoords,
+                                confirm: true
+                            })
+                        });
+                        if (res.ok) data = await res.json();
+                    } catch {}
+                }
+
+                if (!isSafeHttpUrl(data.url)) {
+                    updatePipelineVisual(2, "NO MATCH", true);
+                    return;
+                }
+
+                renderTranscript(mode, command, data);
+                speakReply(data.action || "");
+                if (emotionTokenDisplay) emotionTokenDisplay.textContent = "DIRECT REDIRECT";
+                updatePipelineVisual(4, "DIRECT NAV");
+
+                navigateToUrl(data.url, Boolean(sameTabToggle?.checked));
+            }
+            document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const input = document.getElementById("textCommandInput");
+                const cmd = input.value.trim();
+                if (!cmd) return;
+                processPipelineCommand(cmd, "TEXT");
+                input.value = "";
+            });
+
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const btnVoiceTrigger = document.getElementById("btnVoiceTrigger");
+            if (SR) {
+                const rec = new SR();
+                rec.continuous = false;
+                rec.interimResults = false;
+                rec.onstart = () => {
+                    isListening = true;
+                    voiceStatusDot.className = "w-3 h-3 rounded-full bg-accentEmerald animate-ping";
+                    voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusActive;
+                    if (voiceModuleStatus) voiceModuleStatus.textContent = "LISTENING";
+                    document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextStop;
+                    updatePipelineVisual(0, "RECORDING AUDIO...");
+                };
+                rec.onresult = (e) => {
+                    const transcript = e.results?.[0]?.[0]?.transcript || "";
+                    processPipelineCommand(transcript, "VOICE");
+                };
+                rec.onerror = () => updatePipelineVisual(1, "SPEECH ERROR", true);
+                rec.onend = () => {
+                    isListening = false;
+                    voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500";
+                    voiceStatusText.textContent = LocalizationMatrix[currentLang].voiceStatusOffline;
+                    if (voiceModuleStatus) voiceModuleStatus.textContent = "STANDBY";
+                    document.getElementById("voiceText").textContent = LocalizationMatrix[currentLang].voiceTextInit;
+                };
+                btnVoiceTrigger?.addEventListener("click", () => {
+                    rec.lang = langCodes[currentLang] || "en-IN";
+                    if (isListening) { rec.stop(); return; }
+                    rec.start();
+                });
+            } else {
+                btnVoiceTrigger?.addEventListener("click", () => {
+                    const cmd = prompt("Enter command:", "Open my Gmail account");
+                    if (cmd) processPipelineCommand(cmd, "TEXT_PROMPT");
+                });
             }
 
-            function updateTelemetryBars(calm, friction, load) {
-                const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
-                const c = clamp(calm), f = clamp(friction), l = clamp(load);
-                document.getElementById("txtCalm").textContent = `${c}%`;
-                document.getElementById("txtFriction").textContent = `${f}%`;
-                document.getElementById("txtLoad").textContent = `${l}%`;
-                document.getElementById("barCalm").style.width = `${c}%`;
-                document.getElementById("barFriction").style.width = `${f}%`;
-                document.getElementById("barLoad").style.width = `${l}%`;
+            const eqBars = document.querySelectorAll(".eq-bar");
+            const neuralCtx = document.getElementById("neuralCanvas")?.getContext("2d");
+            const analyticsCtx = document.getElementById("analyticsCanvas")?.getContext("2d");
+            const automationCtx = document.getElementById("automationCanvas")?.getContext("2d");
+            let step = 0;
 
-                document.getElementById("neuralBar").style.width = `${clamp(l * 0.9 + 10)}%`;
-                document.getElementById("analyticsBar").style.width = `${clamp(c * 0.85)}%`;
-                document.getElementById("automationBar").style.width = `${clamp(f * 0.7 + 20)}%`;
-
-                document.getElementById("valNeuralVelocity").textContent = `${clamp(l * 1.1)}%`;
-                document.getElementById("valNeuralIndex").textContent = `${clamp(c * 0.95)}%`;
-                document.getElementById("valNeuralActive").textContent = isListening ? "100%" : "0%";
-                document.getElementById("valVisionFPS").textContent = isListening ? "60 FPS" : "0 FPS";
-                document.getElementById("valVisionAccuracy").textContent = isListening ? "98%" : "0%";
-                document.getElementById("valVisionTracking").textContent = isListening ? "94%" : "0%";
-                document.getElementById("valRobotTasks").textContent = `${clamp(f)}%`;
-                document.getElementById("valRobotLoad").textContent = `${l}%`;
-                document.getElementById("valRobotFlow").textContent = `${c}%`;
+            function syncCanvasSize(ctx) {
+                if (!ctx) return;
+                const dpr = window.devicePixelRatio || 1;
+                const w = Math.max(1, Math.floor(ctx.canvas.clientWidth * dpr));
+                const h = Math.max(1, Math.floor(ctx.canvas.clientHeight * dpr));
+                if (ctx.canvas.width !== w || ctx.canvas.height !== h) {
+                    ctx.canvas.width = w;
+                    ctx.canvas.height = h;
+                }
             }
 
-            function drawWave(canvasId, color, phase) {
-                const canvas = document.getElementById(canvasId);
-                if (!canvas) return;
-                const ctx = canvas.getContext("2d");
-                const w = canvas.width = canvas.clientWidth || 300;
-                const h = canvas.height = canvas.clientHeight || 96;
-                ctx.clearRect(0, 0, w, h);
+            function drawWave(ctx, color) {
+                if (!ctx) return;
+                const { width, height } = ctx.canvas;
+                ctx.clearRect(0, 0, width, height);
+                ctx.beginPath();
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 2;
-                ctx.beginPath();
-                for (let x = 0; x < w; x += 4) {
-                    const amp = isListening ? 22 : 5;
-                    const y = h / 2 + Math.sin(x * 0.04 + phase) * amp * Math.cos(x * 0.015 - phase * 0.5);
-                    if (x === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
+                for (let x = 0; x < width; x++) {
+                    const y = height / 2 + Math.sin(x * 0.04 + step) * (height / 4) * Math.sin(step * 0.5);
+                    x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
                 }
                 ctx.stroke();
             }
 
-            function startAudioVisualizer() {
-                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (navigator.mediaDevices?.getUserMedia && AudioContextClass) {
-                    navigator.mediaDevices.getUserMedia({ audio: true })
-                        .then(stream => {
-                            micStream = stream;
-                            audioCtx = new AudioContextClass();
-                            analyser = audioCtx.createAnalyser();
-                            analyser.fftSize = 64;
-                            audioCtx.createMediaStreamSource(stream).connect(analyser);
-                            els.liveSampleRate.textContent = `${(audioCtx.sampleRate / 1000).toFixed(1)} kHz`;
-                        })
-                        .catch(() => {});
-                }
+            const telemetryTimer = setInterval(() => {
+                if (document.hidden) return;
+                step += 0.15;
+                eqBars.forEach((b) => {
+                    b.style.height = `${(isListening ? Math.floor(Math.random() * 85) + 15 : Math.floor(Math.random() * 20) + 5)}%`;
+                });
+                document.getElementById("liveDecibel").textContent = `${(isListening ? -(Math.random() * 15 + 2) : -(Math.random() * 30 + 35)).toFixed(1)} dB`;
+                document.getElementById("liveSampleRate").textContent = `${(44.1 + Math.random() * 0.4).toFixed(1)} kHz`;
 
-                let phase = 0;
-                const dataArray = new Uint8Array(32);
+                const c = Math.floor(75 + Math.random() * 20);
+                const f = Math.floor(5 + Math.random() * 15);
+                const l = Math.floor(40 + Math.random() * 45);
+                document.getElementById("barCalm").style.width = `${c}%`;
+                document.getElementById("txtCalm").textContent = `${c}%`;
+                document.getElementById("barFriction").style.width = `${f}%`;
+                document.getElementById("txtFriction").textContent = `${f}%`;
+                document.getElementById("barLoad").style.width = `${l}%`;
+                document.getElementById("txtLoad").textContent = `${l}%`;
 
-                const tick = () => {
-                    phase += 0.14;
-                    let rms = 0;
+                const nv = Math.floor(82 + Math.random() * 15);
+                const ni = Math.floor(90 + Math.random() * 9);
+                const na = Math.floor(65 + Math.random() * 30);
+                document.getElementById("neuralBar").style.width = `${nv}%`;
+                document.getElementById("valNeuralVelocity").textContent = `${nv}%`;
+                document.getElementById("valNeuralIndex").textContent = `${ni}%`;
+                document.getElementById("valNeuralActive").textContent = `${na}%`;
 
-                    if (analyser) {
-                        analyser.getByteFrequencyData(dataArray);
-                        els.eqBars.forEach((bar, i) => {
-                            const val = dataArray[i % dataArray.length] / 255;
-                            rms += val;
-                            bar.style.height = `${Math.max(10, Math.round(val * 100))}%`;
-                        });
-                        rms /= els.eqBars.length;
-                    } else {
-                        els.eqBars.forEach((bar, i) => {
-                            const val = isListening
-                                ? 0.25 + 0.55 * Math.abs(Math.sin(phase + i * 0.55))
-                                : 0.08;
-                            rms += val;
-                            bar.style.height = `${Math.round(val * 100)}%`;
-                        });
-                        rms /= els.eqBars.length;
-                    }
+                const vf = Math.floor(58 + Math.random() * 5);
+                const va = Math.floor(94 + Math.random() * 5);
+                const vt = Math.floor(88 + Math.random() * 11);
+                document.getElementById("analyticsBar").style.width = `${va}%`;
+                document.getElementById("valVisionFPS").textContent = `${vf} FPS`;
+                document.getElementById("valVisionAccuracy").textContent = `${va}%`;
+                document.getElementById("valVisionTracking").textContent = `${vt}%`;
 
-                    const db = rms > 0.02 ? (20 * Math.log10(rms)).toFixed(1) : "-Inf";
-                    els.liveDecibel.textContent = `${db} dB`;
+                const rt = Math.floor(91 + Math.random() * 8);
+                const rl = Math.floor(45 + Math.random() * 35);
+                const rf = Math.floor(85 + Math.random() * 14);
+                document.getElementById("automationBar").style.width = `${rf}%`;
+                document.getElementById("valRobotTasks").textContent = `${rt}%`;
+                document.getElementById("valRobotLoad").textContent = `${rl}%`;
+                document.getElementById("valRobotFlow").textContent = `${rf}%`;
 
-                    if (isListening) {
-                        updateTelemetryBars(82 - rms * 20, 15 + rms * 55, 30 + rms * 60);
-                    } else {
-                        updateTelemetryBars(0, 0, 0);
-                    }
+                [neuralCtx, analyticsCtx, automationCtx].forEach(syncCanvasSize);
+                drawWave(neuralCtx, "#22d3ee");
+                drawWave(analyticsCtx, "#a78bfa");
+                drawWave(automationCtx, "#34d399");
+            }, 120);
 
-                    drawWave("neuralCanvas", "#22d3ee", phase);
-                    drawWave("analyticsCanvas", "#a78bfa", phase * 1.2);
-                    drawWave("automationCanvas", "#34d399", phase * 0.8);
-
-                    animFrameId = requestAnimationFrame(tick);
-                };
-
-                tick();
-            }
-
-            function stopAudioVisualizer() {
-                if (animFrameId) cancelAnimationFrame(animFrameId);
-                if (micStream) micStream.getTracks().forEach(t => t.stop());
-                if (audioCtx) audioCtx.close().catch(() => {});
-                micStream = null;
-                audioCtx = null;
-                analyser = null;
-                els.liveDecibel.textContent = "-Inf dB";
-                els.liveSampleRate.textContent = "0.0 kHz";
-                els.eqBars.forEach(bar => { bar.style.height = "10%"; });
-                updateTelemetryBars(0, 0, 0);
-            }
-
-            function toggleSpeechLoop() {
-                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if (!SpeechRecognition) {
-                    logTranscript("SYSTEM", "Web Speech API is not supported in this browser. Use the text command input.", "text-accentAmber");
-                    return;
-                }
-
-                if (isListening) {
-                    isListening = false;
-                    if (recognition) recognition.stop();
-                    stopAudioVisualizer();
-                    els.voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500 transition-all duration-300";
-                    els.voiceModuleStatus.textContent = "STANDBY";
-                    els.emotionTokenDisplay.textContent = "SYSTEM SILENT";
-                    els.emotionTokenDisplay.className = "font-mono text-xl font-bold text-slate-300 transition-all duration-300";
-                    applyLocalization(currentLang);
-                    return;
-                }
-
-                recognition = new SpeechRecognition();
-                recognition.lang = SUPPORTED_LANGS[currentLang].bcp47;
-                recognition.continuous = true;
-                recognition.interimResults = false;
-
-                recognition.onstart = () => {
-                    isListening = true;
-                    els.voiceStatusDot.className = "w-3 h-3 rounded-full bg-accentEmerald animate-pulse transition-all duration-300";
-                    els.voiceModuleStatus.textContent = "LISTENING";
-                    els.emotionTokenDisplay.textContent = "ACTIVE LISTENING";
-                    els.emotionTokenDisplay.className = "font-mono text-xl font-bold text-accentEmerald transition-all duration-300";
-                    applyLocalization(currentLang);
-                    startAudioVisualizer();
-                };
-
-                recognition.onresult = event => {
-                    const last = event.results[event.results.length - 1];
-                    if (last && last[0]) {
-                        executeCommand(last[0].transcript, "VOICE");
-                    }
-                };
-
-                recognition.onerror = event => {
-                    logTranscript("AUDIO ERR", event.error || "Speech recognition error", "text-accentRose");
-                };
-
-                recognition.onend = () => {
-                    if (isListening) {
-                        try { recognition.start(); } catch (_) {}
-                    }
-                };
-
-                recognition.start();
-            }
-
-            hydrateLanguageSelect();
-            applyLocalization(currentLang);
-            checkBackendEngine();
-            drawWave("neuralCanvas", "#22d3ee", 0);
-            drawWave("analyticsCanvas", "#a78bfa", 0);
-            drawWave("automationCanvas", "#34d399", 0);
-
-            els.langSelect.addEventListener("change", e => applyLocalization(e.target.value));
-            els.btnVoiceTrigger.addEventListener("click", toggleSpeechLoop);
-            els.textCommandForm.addEventListener("submit", e => {
-                e.preventDefault();
-                const value = els.textCommandInput.value;
-                if (!value.trim()) return;
-                executeCommand(value, "TEXT");
-                els.textCommandInput.value = "";
+            window.addEventListener("pagehide", () => {
+                clearInterval(telemetryTimer);
+                if ("speechSynthesis" in window) window.speechSynthesis.cancel();
             });
         });
     </script>
