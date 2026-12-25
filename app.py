@@ -270,7 +270,7 @@ if bare and re.fullmatch(r"[a-z0-9-]{2,30}", bare):
             "action": f"Opening https://{bare}.com",
             "url": f"https://{bare}.com",
         }
-        
+
 return {
         "status": "success",
         "intent": "GLOBAL_WEB_SEARCH",
@@ -279,8 +279,26 @@ return {
     }
 
 
+from config.assistant_schema import CommandRequest
+from db.repository import AssistantRepository
+from services.agent_router import AgentRouter
+
 app = Flask(__name__)
 CORS(app)
+
+repository = AssistantRepository()
+agent_router = AgentRouter(
+    platforms=PLATFORMS,
+    nearby_map=NEARBY_MAP,
+    resolve_nearby_fn=resolve_nearby_location,
+    resolve_direct_fn=resolve_direct_command,
+    repository=repository,
+) if "repository" in AgentRouter.__init__.__code__.co_varnames else AgentRouter(
+    platforms=PLATFORMS,
+    nearby_map=NEARBY_MAP,
+    resolve_nearby_fn=resolve_nearby_location,
+    resolve_direct_fn=resolve_direct_command,
+)
 
 
 @app.route("/", methods=["GET"])
@@ -298,6 +316,7 @@ def health():
     return jsonify({
         "status": "ok",
         "application": "Cognitive Speech AI",
+        "postgres_enabled": repository.postgres_enabled,
     })
 
 
@@ -314,6 +333,10 @@ def platforms():
 def command():
     data = request.get_json(silent=True) or {}
     user_command = str(data.get("command", "")).strip()
+    user_key = str(data.get("user_key", "default")).strip() or "default"
+    mode = str(data.get("mode", "TEXT")).strip() or "TEXT"
+    lang = str(data.get("lang", "en")).strip() or "en"
+    confirmed = bool(data.get("confirm", False))
 
     if not user_command:
         return jsonify({
@@ -321,13 +344,48 @@ def command():
             "message": "Command is required",
         }), 400
 
-    result = resolve_direct_command(
-        user_command,
-        multilingual_map=data.get("multilingual_map"),
+    req_obj = CommandRequest(
+        command=user_command,
+        lang=lang,
+        mode=mode,
         area=data.get("area"),
         coords=data.get("coords"),
+        confirm=confirmed,
+        multilingual_map=data.get("multilingual_map"),
+    )
+    result = agent_router.route(req_obj)
+
+    if result.get("requires_confirmation") and result.get("confirmation_payload"):
+        payload = result["confirmation_payload"]
+        conf_id = repository.create_pending_confirmation(
+            user_key=user_key,
+            intent=result.get("intent", "UNKNOWN"),
+            target=payload.get("target", ""),
+            summary=payload.get("summary", result.get("action", "")),
+            payload=payload,
+        )
+        result["confirmation_id"] = conf_id
+
+    repository.record_audit(
+        user_key=user_key,
+        mode=mode,
+        language=result.get("language", lang),
+        raw_command=user_command,
+        intent=result.get("intent", "UNKNOWN"),
+        status=result.get("status", "unknown"),
+        target_url=result.get("url", ""),
     )
     return jsonify(result)
+
+
+@app.route("/api/confirmations/<confirmation_id>", methods=["POST"])
+def resolve_confirmation(confirmation_id: str):
+    data = request.get_json(silent=True) or {}
+    approved = bool(data.get("approved", False))
+    record = repository.resolve_confirmation(confirmation_id, approved)
+    if not record:
+        return jsonify({"status": "error", "message": "Confirmation not found"}), 404
+    return jsonify({"status": "success", "confirmation": record})
 
 
 if __name__ == "__main__":
@@ -335,5 +393,5 @@ if __name__ == "__main__":
         host="127.0.0.1",
         port=5000,
         debug=False,
-        use_reloader=False
-    )
+        use_reloader=False,
+    )    
