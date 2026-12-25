@@ -548,7 +548,6 @@
                     if (el) el.textContent = v;
                 }
             });
-
             const backendBadge = document.getElementById("backendBadge");
             const sameTabToggle = document.getElementById("sameTabToggle");
             const voiceTranscript = document.getElementById("voiceTranscript");
@@ -557,10 +556,20 @@
             const voiceModuleStatus = document.getElementById("voiceModuleStatus");
             const emotionTokenDisplay = document.getElementById("emotionTokenDisplay");
             const pipeStages = [1, 2, 3, 4, 5].map((n) => document.getElementById(`pipeStage${n}`));
-            const langCodes = { en: "en-IN", ta: "ta-IN", hi: "hi-IN", kn: "kn-IN" };
+            const langCodes = {
+                en: "en-IN",
+                ta: "ta-IN",
+                hi: "hi-IN",
+                kn: "kn-IN",
+                te: "te-IN",
+                ml: "ml-IN",
+                bn: "bn-IN",
+                gu: "gu-IN",
+                mr: "mr-IN",
+                pa: "pa-IN"
+            };
             let isListening = false;
             let backendOnline = false;
-
             const updatePipelineVisual = (stageIndex, statusText, isError = false) => {
                 pipeStages.forEach((stage, idx) => {
                     if (!stage) return;
@@ -843,6 +852,29 @@
                 updatePipelineVisual(3, "DISPATCHING");
                 if (emotionTokenDisplay) emotionTokenDisplay.textContent = "EVALUATING INTENT";
 
+                let data = null;
+                if (BACKEND_URL) {
+                    const res = await fetch(`${BACKEND_URL}/api/command`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ command, lang: currentLang, mode })
+                    });
+                    data = await res.json();
+                } else {
+                    data = await resolveClientCommand(command, currentLang);
+                }
+
+                if (!data) return;
+
+                renderTranscript(mode, command, data);
+                speakReply(data.action || "");
+                if (emotionTokenDisplay) emotionTokenDisplay.textContent = "DELIVERABLE READY";
+                updatePipelineVisual(4, "PREVIEW READY");
+
+                if (autoNavToggle?.checked && data.url && !data.requires_confirmation) {
+                    navigateToUrl(data.url, Boolean(sameTabToggle?.checked));
+                }
+            }               
                 let data = null;
                 if (backendOnline) {
                     try {
