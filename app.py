@@ -1,7 +1,13 @@
+import inspect
 import re
 from urllib.parse import quote, quote_plus
+
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+
+from config.assistant_schema import CommandRequest
+from db.repository import AssistantRepository
+from services.agent_router import AgentRouter
 
 PLATFORMS = [
     {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "https://www.amazon.in/", "search": "/s?k="},
@@ -222,7 +228,7 @@ def resolve_direct_command(
                 if not best or score > best[0]:
                     best = (score, p, term)
 
-if best:
+    if best:
         _, p, term = best
         cleaned = OPEN_RE.sub("", text)
         cleaned = SEARCH_RE.sub("", cleaned)
@@ -260,10 +266,10 @@ if best:
             "url": p["base"],
         }
 
-bare = OPEN_RE.sub("", text)
-bare = FILLER_RE.sub(" ", bare)
-bare = re.sub(r"\s+", "", bare).lower()
-if bare and re.fullmatch(r"[a-z0-9-]{2,30}", bare):
+    bare = OPEN_RE.sub("", text)
+    bare = FILLER_RE.sub(" ", bare)
+    bare = re.sub(r"\s+", "", bare).lower()
+    if bare and re.fullmatch(r"[a-z0-9-]{2,30}", bare):
         return {
             "status": "success",
             "intent": "GUESS_DOMAIN",
@@ -271,7 +277,7 @@ if bare and re.fullmatch(r"[a-z0-9-]{2,30}", bare):
             "url": f"https://{bare}.com",
         }
 
-return {
+    return {
         "status": "success",
         "intent": "GLOBAL_WEB_SEARCH",
         "action": f"Searching for {text}",
@@ -279,26 +285,20 @@ return {
     }
 
 
-from config.assistant_schema import CommandRequest
-from db.repository import AssistantRepository
-from services.agent_router import AgentRouter
-
 app = Flask(__name__)
 CORS(app)
 
 repository = AssistantRepository()
-agent_router = AgentRouter(
-    platforms=PLATFORMS,
-    nearby_map=NEARBY_MAP,
-    resolve_nearby_fn=resolve_nearby_location,
-    resolve_direct_fn=resolve_direct_command,
-    repository=repository,
-) if "repository" in AgentRouter.__init__.__code__.co_varnames else AgentRouter(
-    platforms=PLATFORMS,
-    nearby_map=NEARBY_MAP,
-    resolve_nearby_fn=resolve_nearby_location,
-    resolve_direct_fn=resolve_direct_command,
-)
+router_params = inspect.signature(AgentRouter.__init__).parameters
+router_kwargs = {
+    "platforms": PLATFORMS,
+    "nearby_map": NEARBY_MAP,
+    "resolve_nearby_fn": resolve_nearby_location,
+    "resolve_direct_fn": resolve_direct_command,
+}
+if "repository" in router_params:
+    router_kwargs["repository"] = repository
+agent_router = AgentRouter(**router_kwargs)
 
 
 @app.route("/", methods=["GET"])
@@ -394,4 +394,4 @@ if __name__ == "__main__":
         port=5000,
         debug=False,
         use_reloader=False,
-    )    
+    )
