@@ -1,7 +1,9 @@
 from __future__ import annotations
+
 import os
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 import psycopg
@@ -25,18 +27,27 @@ class AssistantRepository:
     def _connect(self):
         return psycopg.connect(
             self.database_url,
-            row_factory=dict_row
+            row_factory=dict_row,
         )
 
     @property
     def postgres_enabled(self) -> bool:
         return bool(self.database_url)
 
+    def ping(self) -> bool:
+        try:
+            with self._connect() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT 1 AS ok")
+                    row = cur.fetchone()
+                    return bool(row and row.get("ok") == 1)
+        except Exception:
+            return False
+
     def get_preferences(
         self,
-        user_key: str = "default"
+        user_key: str = "default",
     ) -> dict[str, Any]:
-
         with self._connect() as conn:
             with conn.cursor() as cur:
                 cur.execute(
@@ -46,7 +57,7 @@ class AssistantRepository:
                     FROM user_preferences
                     WHERE user_key = %s
                     """,
-                    (user_key,)
+                    (user_key,),
                 )
                 record = cur.fetchone()
 
@@ -63,9 +74,8 @@ class AssistantRepository:
     def upsert_preferences(
         self,
         user_key: str,
-        updates: dict[str, Any]
+        updates: dict[str, Any],
     ) -> dict[str, Any]:
-
         current = {
             **self.get_preferences(user_key),
             **updates,
@@ -96,7 +106,7 @@ class AssistantRepository:
                         current["preferred_lang"],
                         current["default_area"],
                         current["same_tab_default"],
-                    )
+                    ),
                 )
 
         return current
@@ -110,7 +120,6 @@ class AssistantRepository:
         summary: str,
         payload: dict[str, Any],
     ) -> str:
-
         conf_id = str(uuid.uuid4())
 
         with self._connect() as conn:
@@ -135,7 +144,7 @@ class AssistantRepository:
                         target,
                         summary,
                         Jsonb(payload),
-                    )
+                    ),
                 )
 
         return conf_id
@@ -143,9 +152,8 @@ class AssistantRepository:
     def resolve_confirmation(
         self,
         conf_id: str,
-        approved: bool
+        approved: bool,
     ) -> dict[str, Any] | None:
-
         status = "approved" if approved else "rejected"
 
         with self._connect() as conn:
@@ -159,7 +167,7 @@ class AssistantRepository:
                     RETURNING confirmation_id, user_key, intent,
                               target, summary, payload_json, status
                     """,
-                    (status, conf_id)
+                    (status, conf_id),
                 )
 
                 record = cur.fetchone()
@@ -180,30 +188,130 @@ class AssistantRepository:
         intent: str,
         status: str,
         target_url: str = "",
+        duration_ms: int | None = None,
     ) -> None:
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                try:
+                    cur.execute(
+                        """
+                        INSERT INTO command_audit_log (
+                            user_key,
+                            mode,
+                            language,
+                            raw_command,
+                            intent,
+                            status,
+                            target_url,
+                            duration_ms
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            user_key,
+                            mode,
+                            language,
+                            raw_command,
+                            intent,
+                            status,
+                            target_url or None,
+                            duration_ms,
+                        ),
+                    )
+                except psycopg.errors.UndefinedColumn:
+                    conn.rollback()
+                    cur.execute(
+                        """
+                        INSERT INTO command_audit_log (
+                            user_key,
+                            mode,
+                            language,
+                            raw_command,
+                            intent,
+                            status,
+                            target_url
+                        )
+                        VALUES (%s, %s, %s, %s, %s, %s, %s)
+                        """,
+                        (
+                            user_key,
+                            mode,
+                            language,
+                            raw_command,
+                            intent,
+                            status,
+                            target_url or None,
+                        ),
+                    )
+
+    def list_audit_logs(
+        self,
+        *,
+        limit: int = 25,
+        user_key: str | None = None,
+    ) -> list[dict[str, Any]]:
+        safe_limit = max(1, min(int(limit), 100))
 
         with self._connect() as conn:
             with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    INSERT INTO command_audit_log (
-                        user_key,
-                        mode,
-                        language,
-                        raw_command,
-                        intent,
-                        status,
-                        target_url
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (
-                        user_key,
-                        mode,
-                        language,
-                        raw_command,
-                        intent,
-                        status,
-                        target_url or None,
-                    )
-                )
+                try:
+                    if user_key:
+                        cur.execute(
+                            """
+                            SELECT id, user_key, mode, language, raw_command,
+                                   intent, status, target_url, duration_ms, created_at
+                            FROM command_audit_log
+                            WHERE user_key = %s
+                            ORDER BY created_at DESC, id DESC
+                            LIMIT %s
+                            """,
+                            (user_key, safe_limit),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            SELECT id, user_key, mode, language, raw_command,
+                                   intent, status, target_url, duration_ms, created_at
+                            FROM command_audit_log
+                            ORDER BY created_at DESC, id DESC
+                            LIMIT %s
+                            """,
+                            (safe_limit,),
+                        )
+                    rows = cur.fetchall()
+                except psycopg.errors.UndefinedColumn:
+                    conn.rollback()
+                    if user_key:
+                        cur.execute(
+                            """
+                            SELECT id, user_key, mode, language, raw_command,
+                                   intent, status, target_url, created_at
+                            FROM command_audit_log
+                            WHERE user_key = %s
+                            ORDER BY created_at DESC, id DESC
+                            LIMIT %s
+                            """,
+                            (user_key, safe_limit),
+                        )
+                    else:
+                        cur.execute(
+                            """
+                            SELECT id, user_key, mode, language, raw_command,
+                                   intent, status, target_url, created_at
+                            FROM command_audit_log
+                            ORDER BY created_at DESC, id DESC
+                            LIMIT %s
+                            """,
+                            (safe_limit,),
+                        )
+                    rows = cur.fetchall()
+
+        normalized: list[dict[str, Any]] = []
+        for row in rows:
+            item = dict(row)
+            created = item.get("created_at")
+            if isinstance(created, datetime):
+                item["created_at"] = created.isoformat()
+            item.setdefault("duration_ms", None)
+            normalized.append(item)
+        return normalized
