@@ -110,6 +110,7 @@
                     <option value="mr" class="bg-surfaceCard text-white">MR</option>
                     <option value="gu" class="bg-surfaceCard text-white">GU</option>
                     <option value="pa" class="bg-surfaceCard text-white">PA</option>
+                    <option value="or" class="bg-surfaceCard text-white">OR</option>
                 </select>
             </div>
         </div>
@@ -147,7 +148,6 @@
                 </div>
             </div>
 
-            <!-- Compact Microphone Control -->
             <div id="micConsoleFrame" data-state="idle" class="mic-frame p-4 mb-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
@@ -202,7 +202,6 @@
         </div>
     </section>
 
-    <!-- Dynamic 9-Stage Voice Console -->
     <section id="pipeline" class="max-w-7xl mx-auto w-full px-6 py-6">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">Dynamic Voice Console (Stages 01–09)</h2>
@@ -226,1011 +225,1011 @@
                 </div>
             </div>
 
-           <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
-            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
-                <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
+                    <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
+                </div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
+                    <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
+                    <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
+                    <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
             </div>
-            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
-                <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
-            </div>
-            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
-                <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
-            </div>
-            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
-                <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono border-collapse">
+                    <thead>
+                        <tr class="border-b border-lineSoft text-slate-400">
+                            <th class="py-2 pr-3">Time</th>
+                            <th class="py-2 pr-3">Mode</th>
+                            <th class="py-2 pr-3">Command</th>
+                            <th class="py-2 pr-3">Intent</th>
+                            <th class="py-2 pr-3">Status</th>
+                            <th class="py-2">ms</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
+                        <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
+    </section>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs font-mono border-collapse">
-                <thead>
-                    <tr class="border-b border-lineSoft text-slate-400">
-                        <th class="py-2 pr-3">Time</th>
-                        <th class="py-2 pr-3">Mode</th>
-                        <th class="py-2 pr-3">Command</th>
-                        <th class="py-2 pr-3">Intent</th>
-                        <th class="py-2 pr-3">Status</th>
-                        <th class="py-2">ms</th>
-                    </tr>
-                </thead>
-                <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
-                    <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</section>
+    <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
+        &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
+    </footer>
 
-<footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
-    &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
-</footer>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
+            const REQUEST_TIMEOUT_MS = 60000;
+            const STORAGE_LANG_KEY = "cognitive_speech_lang";
 
-<script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const BACKEND_URL = "[https://cognitive-speech-ai-api.onrender.com](https://cognitive-speech-ai-api.onrender.com)";
-        const REQUEST_TIMEOUT_MS = 60000;
-        const STORAGE_LANG_KEY = "cognitive_speech_lang";
-
-        const LANG_CONFIG = {
-            en: { htmlLang: "en", bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
-            ta: { htmlLang: "ta", bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
-            hi: { htmlLang: "hi", bcp47: "hi-IN", voiceIdle: "माइक्रोफ़ोन तैयार", voiceActive: "आवाज़ रिकॉर्ड हो रही है...", prompt: "अपना कमांड बोलें या टाइप करें...", btnStart: "वॉइस असिस्टेंट सक्रिय करने के लिए क्लिक करें", btnStop: "रोकने के लिए क्लिक करें" },
-            kn: { htmlLang: "kn", bcp47: "kn-IN", voiceIdle: "ಮೈಕ್ರೊಫೋನ್ ಸಿದ್ಧ", voiceActive: "ಧ್ವನಿ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ...", prompt: "ನಿಮ್ಮ ಆಜ್ಞೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...", btnStart: "ವಾಯ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ", btnStop: "ನಿಲ್ಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ" },
-            te: { htmlLang: "te", bcp47: "te-IN", voiceIdle: "మైక్రోఫోన్ సిద్ధంగా ఉంది", voiceActive: "వాయిస్ రికార్డింగ్...", prompt: "మీ ఆదేశాన్ని మాట్లాడండి లేదా టైప్ చేయండి...", btnStart: "వాయిస్ అసిస్టెంట్‌ను ఆన్ చేయడానికి క్లిక్ చేయండి", btnStop: "ఆపడానికి క్లిక్ చేయండి" },
-            ml: { htmlLang: "ml", bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് ചെയ്യുക" },
-            bn: { htmlLang: "bn", bcp47: "bn-IN", voiceIdle: "মাইক্রোফোন প্রস্তুত", voiceActive: "কণ্ঠস্বর রেকর্ড হচ্ছে...", prompt: "আপনার কমান্ড বলুন বা টাইপ করুন...", btnStart: "ভয়েস অ্যাসিস্ট্যান্ট চালু করতে ক্লিক করুন", btnStop: "বন্ধ করতে ক্লিক করুন" },
-            mr: { htmlLang: "mr", bcp47: "mr-IN", voiceIdle: "मायक्रोफोन सज्ज", voiceActive: "आवाज रेकॉर्ड होत आहे...", prompt: "तुमचा कमांड बोला किंवा टाइप करा...", btnStart: "व्हॉइस असिस्टंट सुरू करण्यासाठी क्लिक करा", btnStop: "थांबवण्यासाठी क्लिक करा" },
-            gu: { htmlLang: "gu", bcp47: "gu-IN", voiceIdle: "માઇક્રોફોન તૈયાર", voiceActive: "અવાજ રેકોર્ડ થઈ રહ્યો છે...", prompt: "તમારો આદેશ બોલો અથવા ટાઇપ કરો...", btnStart: "વૉઇસ આસિસ્ટન્ટ સક્રિય કરવા ક્લિક કરો", btnStop: "બંધ કરવા ક્લિક કરો" },
-            pa: { htmlLang: "pa", bcp47: "pa-IN", voiceIdle: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤਿਆਰ", voiceActive: "ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ...", prompt: "ਆਪਣੀ ਕਮਾਂਡ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ...", btnStart: "ਵੌਇਸ ਅਸਿਸਟੈਂਟ ਚਾਲੂ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ", btnStop: "ਰੋਕਣ ਲਈ ਕਲਿੱਕ ਕਰੋ" },
-            or: { htmlLang: "or", bcp47: "or-IN", voiceIdle: "ମାଇକ୍ରୋଫୋନ୍ ପ୍ରସ୍ତୁତ", voiceActive: "ଭଏସ୍ ରେକର୍ଡ ହେଉଛି...", prompt: "ଆପଣଙ୍କ କମାଣ୍ଡ କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ...", btnStart: "ଭଏସ୍ ଆସିଷ୍ଟାଣ୍ଟ୍ ସକ୍ରିୟ କରନ୍ତୁ", btnStop: "ବନ୍ଦ କରନ୍ତୁ" }
-        };
-
-        const LOCALES = LANG_CONFIG;
-
-        const I18N = {
-            en: {
-                pageTitle: "Cognitive Speech AI — Real-Time Voice Console",
-                backendChecking: "CHECKING...",
-                backendOnline: "ONLINE",
-                backendError: "ERROR",
-                noError: "No errors recorded in this session.",
-                noHistory: "No persisted commands loaded yet.",
-                pillIdle: "IDLE",
-                pillListening: "LISTENING",
-                pillProcessing: "PROCESSING",
-                pillSuccess: "DONE",
-                pillError: "ERROR",
-                pillUnsupported: "UNSUPPORTED",
-                pillCancelled: "CANCELLED",
-                stageInactive: "IDLE",
-                stageAwaiting: "Awaiting execution",
-                inputLabel: "INPUT",
-                intentLabel: "INTENT",
-                statusLabel: "STATUS",
-                actionLabel: "ACTION",
-                openTarget: "Open Target",
-                errNotAllowed: "Microphone permission was denied.",
-                errAudioCapture: "No microphone device was found.",
-                errNoSpeech: "No speech detected.",
-                errNetwork: "Speech recognition network error.",
-                errLanguage: "Selected language is not supported by speech engine.",
-                errUnsupported: "Web Speech API is not supported in this browser.",
-                errInsecure: "Microphone requires HTTPS or localhost.",
-                errPopup: "Popup blocked; use the link below to open.",
-                stageNames: [
-                    "Live Audio Capture", "Speech-to-Text Engine", "Language Detection",
-                    "Intent Recognition", "Entity & Keyword Extraction", "Dynamic Module Selection",
-                    "Backend / API Execution", "Result Retrieval", "AI Voice Response"
-                ]
-            }
-        };
-
-        const t = (key, lang = currentLang) => {
-            const pack = I18N[lang] || I18N.en;
-            if (pack && key in pack) return pack[key];
-            if (key in I18N.en) return I18N.en[key];
-            const cfg = LANG_CONFIG[lang] || LANG_CONFIG.en;
-            if (cfg && key in cfg) return cfg[key];
-            return key;
-        };
-
-        const PLATFORMS = [
-            {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "[https://www.amazon.in/](https://www.amazon.in/)", "search": "/s?k="},
-            {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "[https://www.flipkart.com/](https://www.flipkart.com/)", "search": "/search?q="},
-            {"name": "myntra", "aliases": ["fashion", "clothes", "clothing"], "base": "[https://www.myntra.com/](https://www.myntra.com/)", "search": "/"},
-            {"name": "meesho", "aliases": [], "base": "[https://www.meesho.com/](https://www.meesho.com/)", "search": "/search?q="},
-            {"name": "ajio", "aliases": ["fashion shopping"], "base": "[https://www.ajio.com/](https://www.ajio.com/)", "search": "/search/?text="},
-            {"name": "nykaa", "aliases": ["beauty", "cosmetics"], "base": "[https://www.nykaa.com/](https://www.nykaa.com/)", "search": "/search/result/?q="},
-            {"name": "ebay", "aliases": [], "base": "[https://www.ebay.com/](https://www.ebay.com/)", "search": "/sch/i.html?_nkw="},
-            {"name": "walmart", "aliases": [], "base": "[https://www.walmart.com/](https://www.walmart.com/)", "search": "/search?q="},
-            {"name": "aliexpress", "aliases": [], "base": "[https://www.aliexpress.com/](https://www.aliexpress.com/)", "search": "/w/wholesale-"},
-            {"name": "etsy", "aliases": [], "base": "[https://www.etsy.com/](https://www.etsy.com/)", "search": "/search?q="},
-            {"name": "play store", "aliases": ["google play store", "google play", "playstore"], "base": "[https://play.google.com/store](https://play.google.com/store)", "search": "/search?q="},
-            {"name": "zomato", "aliases": ["food", "restaurants", "biryani"], "base": "[https://www.zomato.com/](https://www.zomato.com/)", "search": "/india?q="},
-            {"name": "swiggy", "aliases": [], "base": "[https://www.swiggy.com/](https://www.swiggy.com/)", "search": "/search?query="},
-            {"name": "blinkit", "aliases": ["instant grocery", "grocery delivery"], "base": "[https://blinkit.com/](https://blinkit.com/)", "search": "/s/?q="},
-            {"name": "zepto", "aliases": [], "base": "[https://www.zeptonow.com/](https://www.zeptonow.com/)", "search": "/search?query="},
-            {"name": "bigbasket", "aliases": [], "base": "[https://www.bigbasket.com/](https://www.bigbasket.com/)", "search": "/ps/?q="},
-            {"name": "ubereats", "aliases": [], "base": "[https://www.ubereats.com/](https://www.ubereats.com/)", "search": "/search?q="},
-            {"name": "doordash", "aliases": [], "base": "[https://www.doordash.com/](https://www.doordash.com/)", "search": "/search/store/"},
-            {"name": "gmail", "aliases": ["google mail", "email", "mail", "inbox"], "base": "[https://mail.google.com/mail/u/0/](https://mail.google.com/mail/u/0/)", "search": "#search/"},
-            {"name": "outlook", "aliases": ["microsoft mail"], "base": "[https://outlook.live.com/](https://outlook.live.com/)", "search": "/mail/0/search/"},
-            {"name": "yahoo_mail", "aliases": ["yahoo mail"], "base": "[https://mail.yahoo.com/](https://mail.yahoo.com/)", "search": "/d/search/keyword="},
-            {"name": "facebook", "aliases": ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], "base": "[https://www.facebook.com/](https://www.facebook.com/)", "search": "/search/top/?q="},
-            {"name": "instagram", "aliases": ["insta"], "base": "[https://www.instagram.com/](https://www.instagram.com/)", "search": "/explore/search/keyword/?q="},
-            {"name": "whatsapp", "aliases": ["whatsapp web", "message", "chat"], "base": "[https://web.whatsapp.com/](https://web.whatsapp.com/)", "search": ""},
-            {"name": "telegram", "aliases": [], "base": "[https://web.telegram.org/](https://web.telegram.org/)", "search": ""},
-            {"name": "messenger", "aliases": [], "base": "[https://www.messenger.com/](https://www.messenger.com/)", "search": ""},
-            {"name": "x", "aliases": ["twitter"], "base": "[https://x.com/](https://x.com/)", "search": "/search?q="},
-            {"name": "threads", "aliases": [], "base": "[https://www.threads.com/](https://www.threads.com/)", "search": "/search?q="},
-            {"name": "pinterest", "aliases": [], "base": "[https://www.pinterest.com/](https://www.pinterest.com/)", "search": "/search/pins/?q="},
-            {"name": "snapchat", "aliases": [], "base": "[https://www.snapchat.com/](https://www.snapchat.com/)", "search": ""},
-            {"name": "youtube", "aliases": ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], "base": "[https://www.youtube.com/](https://www.youtube.com/)", "search": "/results?search_query="},
-            {"name": "youtube tv", "aliases": ["youtube television", "youtube live tv"], "base": "[https://tv.youtube.com/](https://tv.youtube.com/)", "search": ""},
-            {"name": "spotify", "aliases": [], "base": "[https://open.spotify.com/](https://open.spotify.com/)", "search": "/search/"},
-            {"name": "netflix", "aliases": [], "base": "[https://www.netflix.com/](https://www.netflix.com/)", "search": "/search?q="},
-            {"name": "prime_video", "aliases": ["prime video"], "base": "[https://www.primevideo.com/](https://www.primevideo.com/)", "search": "/search/ref=atv_nb_sr?phrase="},
-            {"name": "hotstar", "aliases": ["jiohotstar"], "base": "[https://www.hotstar.com/](https://www.hotstar.com/)", "search": "/in/search?q="},
-            {"name": "apple_music", "aliases": ["apple music"], "base": "[https://music.apple.com/](https://music.apple.com/)", "search": "/search?term="},
-            {"name": "soundcloud", "aliases": [], "base": "[https://soundcloud.com/](https://soundcloud.com/)", "search": "/search?q="},
-            {"name": "twitch", "aliases": [], "base": "[https://www.twitch.tv/](https://www.twitch.tv/)", "search": "/search?term="},
-            {"name": "google", "aliases": ["google search", "web search"], "base": "[https://www.google.com/](https://www.google.com/)", "search": "/search?q="},
-            {"name": "bing", "aliases": [], "base": "[https://www.bing.com/](https://www.bing.com/)", "search": "/search?q="},
-            {"name": "duckduckgo", "aliases": [], "base": "[https://duckduckgo.com/](https://duckduckgo.com/)", "search": "/?q="},
-            {"name": "news", "aliases": ["google news", "world news", "global news", "breaking news", "latest news", "current affairs"], "base": "[https://news.google.com/](https://news.google.com/)", "search": "/search?q="},
-            {"name": "wikipedia", "aliases": ["wiki"], "base": "[https://en.wikipedia.org/](https://en.wikipedia.org/)", "search": "/wiki/Special:Search?search="},
-            {"name": "reddit", "aliases": [], "base": "[https://www.reddit.com/](https://www.reddit.com/)", "search": "/search/?q="},
-            {"name": "quora", "aliases": [], "base": "[https://www.quora.com/](https://www.quora.com/)", "search": "/search?q="},
-            {"name": "github", "aliases": [], "base": "[https://github.com/](https://github.com/)", "search": "/search?q="},
-            {"name": "stackoverflow", "aliases": ["stack overflow"], "base": "[https://stackoverflow.com/](https://stackoverflow.com/)", "search": "/search?q="},
-            {"name": "gitlab", "aliases": [], "base": "[https://gitlab.com/](https://gitlab.com/)", "search": "/search?search="},
-            {"name": "bitbucket", "aliases": [], "base": "[https://bitbucket.org/](https://bitbucket.org/)", "search": "/repo/all?name="},
-            {"name": "huggingface", "aliases": [], "base": "[https://huggingface.co/](https://huggingface.co/)", "search": "/search/full-text?q="},
-            {"name": "kaggle", "aliases": [], "base": "[https://www.kaggle.com/](https://www.kaggle.com/)", "search": "/search?q="},
-            {"name": "openai", "aliases": ["chatgpt", "ai assistant"], "base": "[https://platform.openai.com/](https://platform.openai.com/)", "search": ""},
-            {"name": "claude", "aliases": [], "base": "[https://claude.ai/](https://claude.ai/)", "search": ""},
-            {"name": "gemini", "aliases": [], "base": "[https://gemini.google.com/](https://gemini.google.com/)", "search": ""},
-            {"name": "linkedin", "aliases": [], "base": "[https://www.linkedin.com/](https://www.linkedin.com/)", "search": "/search/results/all/?keywords="},
-            {"name": "microsoft_teams", "aliases": ["microsoft teams", "teams"], "base": "[https://teams.microsoft.com/](https://teams.microsoft.com/)", "search": ""},
-            {"name": "slack", "aliases": [], "base": "[https://slack.com/](https://slack.com/)", "search": ""},
-            {"name": "notion", "aliases": [], "base": "[https://www.notion.so/](https://www.notion.so/)", "search": ""},
-            {"name": "trello", "aliases": [], "base": "[https://trello.com/](https://trello.com/)", "search": "/search?q="},
-            {"name": "asana", "aliases": [], "base": "[https://app.asana.com/](https://app.asana.com/)", "search": ""},
-            {"name": "google maps", "aliases": ["maps", "navigation"], "base": "[https://www.google.com/maps](https://www.google.com/maps)", "search": "/search/"},
-            {"name": "google drive", "aliases": ["drive"], "base": "[https://drive.google.com/drive/u/0/](https://drive.google.com/drive/u/0/)", "search": "/drive/search?q="},
-            {"name": "google calendar", "aliases": ["calendar", "schedule"], "base": "[https://calendar.google.com/calendar/u/0/r](https://calendar.google.com/calendar/u/0/r)", "search": "/calendar/u/0/r/search?q="},
-            {"name": "google meet", "aliases": ["meet"], "base": "[https://meet.google.com/](https://meet.google.com/)", "search": ""},
-            {"name": "google photos", "aliases": ["photos"], "base": "[https://photos.google.com/](https://photos.google.com/)", "search": ""},
-            {"name": "google docs", "aliases": ["docs"], "base": "[https://docs.google.com/document/u/0/](https://docs.google.com/document/u/0/)", "search": ""},
-            {"name": "google sheets", "aliases": ["sheets"], "base": "[https://sheets.google.com/](https://sheets.google.com/)", "search": ""},
-            {"name": "dropbox", "aliases": [], "base": "[https://www.dropbox.com/](https://www.dropbox.com/)", "search": "/home"},
-            {"name": "redbus", "aliases": ["bus", "bus booking"], "base": "[https://www.redbus.in/](https://www.redbus.in/)", "search": ""},
-            {"name": "irctc", "aliases": ["train", "railway"], "base": "[https://www.irctc.co.in/](https://www.irctc.co.in/)", "search": "/nget/train-search"},
-            {"name": "makemytrip", "aliases": ["flight booking", "hotel booking"], "base": "[https://www.makemytrip.com/](https://www.makemytrip.com/)", "search": ""},
-            {"name": "goibibo", "aliases": [], "base": "[https://www.goibibo.com/](https://www.goibibo.com/)", "search": ""},
-            {"name": "booking", "aliases": ["booking.com"], "base": "[https://www.booking.com/](https://www.booking.com/)", "search": "/searchresults.html?ss="},
-            {"name": "airbnb", "aliases": [], "base": "[https://www.airbnb.com/](https://www.airbnb.com/)", "search": "/s/"},
-            {"name": "rapido", "aliases": ["bike taxi", "auto ride", "rapido bike", "ராபிடோ", "रैपिडो", "ರಾಪಿಡೊ"], "base": "[https://www.rapido.bike/](https://www.rapido.bike/)", "search": ""},
-            {"name": "uber", "aliases": ["cab", "taxi"], "base": "[https://www.uber.com/](https://www.uber.com/)", "search": ""},
-            {"name": "ola", "aliases": [], "base": "[https://www.olacabs.com/](https://www.olacabs.com/)", "search": ""},
-            {"name": "skyscanner", "aliases": [], "base": "[https://www.skyscanner.co.in/](https://www.skyscanner.co.in/)", "search": "/transport/flights/"},
-            {"name": "tripadvisor", "aliases": [], "base": "[https://www.tripadvisor.com/](https://www.tripadvisor.com/)", "search": "/Search?q="},
-            {"name": "sbi", "aliases": ["state bank of india"], "base": "[https://www.onlinesbi.sbi/](https://www.onlinesbi.sbi/)", "search": ""},
-            {"name": "hdfc", "aliases": [], "base": "[https://www.hdfcbank.com/](https://www.hdfcbank.com/)", "search": ""},
-            {"name": "icici", "aliases": [], "base": "[https://www.icicibank.com/](https://www.icicibank.com/)", "search": ""},
-            {"name": "axis", "aliases": [], "base": "[https://www.axisbank.com/](https://www.axisbank.com/)", "search": ""},
-            {"name": "phonepe", "aliases": [], "base": "[https://www.phonepe.com/](https://www.phonepe.com/)", "search": ""},
-            {"name": "paytm", "aliases": [], "base": "[https://paytm.com/](https://paytm.com/)", "search": ""},
-            {"name": "razorpay", "aliases": [], "base": "[https://razorpay.com/](https://razorpay.com/)", "search": ""},
-            {"name": "practo", "aliases": ["doctor", "hospital"], "base": "[https://www.practo.com/](https://www.practo.com/)", "search": "/search"},
-            {"name": "apollo", "aliases": ["apollo healthcare"], "base": "[https://www.apollo247.com/](https://www.apollo247.com/)", "search": ""},
-            {"name": "tata_1mg", "aliases": ["tata 1mg", "medicine", "pharmacy"], "base": "[https://www.1mg.com/](https://www.1mg.com/)", "search": "/search/all?name="},
-            {"name": "pharmeasy", "aliases": [], "base": "[https://pharmeasy.in/](https://pharmeasy.in/)", "search": "/search/all?name="},
-            {"name": "netmeds", "aliases": [], "base": "[https://www.netmeds.com/](https://www.netmeds.com/)", "search": "/catalogsearch/result?q="},
-            {"name": "webmd", "aliases": [], "base": "[https://www.webmd.com/](https://www.webmd.com/)", "search": "/search/search_results/default.aspx?query="},
-            {"name": "coursera", "aliases": [], "base": "[https://www.coursera.org/](https://www.coursera.org/)", "search": "/search?query="},
-            {"name": "udemy", "aliases": [], "base": "[https://www.udemy.com/](https://www.udemy.com/)", "search": "/courses/search/?q="},
-            {"name": "edx", "aliases": [], "base": "[https://www.edx.org/](https://www.edx.org/)", "search": "/search?q="},
-            {"name": "w3schools", "aliases": [], "base": "[https://www.w3schools.com/](https://www.w3schools.com/)", "search": ""},
-            {"name": "geeksforgeeks", "aliases": [], "base": "[https://www.geeksforgeeks.org/](https://www.geeksforgeeks.org/)", "search": "/?s="},
-            {"name": "weather", "aliases": ["forecast", "temperature"], "base": "[https://weather.com/](https://weather.com/)", "search": "/weather/today/l/"},
-            {"name": "timeanddate", "aliases": ["world time", "timezone"], "base": "[https://www.timeanddate.com/](https://www.timeanddate.com/)", "search": "/worldclock/"},
-            {"name": "uidai", "aliases": ["id verification"], "base": "[https://uidai.gov.in/](https://uidai.gov.in/)", "search": ""},
-            {"name": "digilocker", "aliases": [], "base": "[https://www.digilocker.gov.in/](https://www.digilocker.gov.in/)", "search": ""},
-            {"name": "incometax", "aliases": ["income tax", "itr"], "base": "[https://www.incometax.gov.in/](https://www.incometax.gov.in/)", "search": "/iec/foportal/"},
-            {"name": "passport", "aliases": ["passport seva"], "base": "[https://www.passportindia.gov.in/](https://www.passportindia.gov.in/)", "search": ""},
-            {"name": "parivahan", "aliases": ["driving licence", "vehicle registration"], "base": "[https://parivahan.gov.in/](https://parivahan.gov.in/)", "search": ""},
-            {"name": "google_home", "aliases": ["google home", "smart home"], "base": "[https://home.google.com/](https://home.google.com/)", "search": ""},
-            {"name": "home_assistant", "aliases": ["home assistant"], "base": "[https://www.home-assistant.io/](https://www.home-assistant.io/)", "search": ""},
-            {"name": "aws", "aliases": ["amazon cloud"], "base": "[https://aws.amazon.com/](https://aws.amazon.com/)", "search": "/search/"},
-            {"name": "azure", "aliases": [], "base": "[https://azure.microsoft.com/](https://azure.microsoft.com/)", "search": ""},
-            {"name": "google_cloud", "aliases": ["google cloud"], "base": "[https://cloud.google.com/](https://cloud.google.com/)", "search": ""},
-        ];
-
-        const NEARBY_MAP = [
-            { keys: ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল", "ସ୍କୁଲ"], q: "schools" },
-            { keys: ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ", "କଲେଜ"], q: "colleges" },
-            { keys: ["hospital", "hospitals", "clinic", "மருத்துவமனை", "अस्पताल", "ಆಸ್ಪತ್ರೆ", "ఆసుపత్రి", "ആശുപത്രി", "હોસ્પિટલ", "হাসপাতাল", "ଡାକ୍ତରଖାନା"], q: "hospitals" },
-            { keys: ["medical", "pharmacy", "chemist", "medicine", "மருந்தகம்", "मेडिकल", "ಮೆಡಿಕಲ್", "మెడికల్", "മെഡിക്കൽ", "મેડિકલ"], q: "medical shops pharmacy" },
-            { keys: ["grocery", "groceries", "supermarket", "kirana", "மளிகை", "किराना", "ಕಿರಾಣಿ", "కిరాణా", "പലചരക്ക്", "કરિયાણા"], q: "grocery shops" },
-            { keys: ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], q: "vegetable markets" }
-        ];
-
-        const savedLang = (() => {
-            try {
-                const v = localStorage.getItem(STORAGE_LANG_KEY);
-                return v && LOCALES[v] ? v : "en";
-            } catch {
-                return "en";
-            }
-        })();
-
-        let currentLang = savedLang;
-        let backendBadgeState = "checking";
-        let lastErrorKey = "noError";
-        let lastErrorCustom = "";
-        let isListening = false;
-        let manualStopRequested = false;
-        let recognition = null;
-        let lastHandledResultIndex = -1;
-        let lastContext = { platform: null, query: null, area: null };
-        let currentArea = null;
-        let currentCoords = null;
-        let sessionHistory = [];
-        let waveTimer = null;
-
-        const langSelect = document.getElementById("langSelect");
-        const backendBadge = document.getElementById("backendBadge");
-        const sameTabToggle = document.getElementById("sameTabToggle");
-        const continuousToggle = document.getElementById("continuousToggle");
-        const ttsToggle = document.getElementById("ttsToggle");
-        const voiceTranscript = document.getElementById("voiceTranscript");
-        const voiceStatusText = document.getElementById("voiceStatusText");
-        const voiceStatusDot = document.getElementById("voiceStatusDot");
-        const micConsoleFrame = document.getElementById("micConsoleFrame");
-        const micStatePill = document.getElementById("micStatePill");
-        const btnVoiceTrigger = document.getElementById("btnVoiceTrigger");
-        const btnVoiceCaption = document.getElementById("btnVoiceCaption");
-        const voiceText = document.getElementById("voiceText");
-        const consolePromptTitle = document.getElementById("consolePromptTitle");
-        const stageGrid = document.getElementById("stageGrid");
-
-        const buildStageCards = () => {
-            stageGrid.innerHTML = "";
-            const names = t("stageNames");
-            for (let i = 1; i <= 9; i++) {
-                const card = document.createElement("div");
-                card.id = `stageCard${i}`;
-                card.className = "panel-card p-3.5 rounded-2xl border border-lineSoft/70 flex flex-col justify-between";
-                card.innerHTML = `
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[10px] font-mono font-bold text-accentCyan">${String(i).padStart(2, "0")}</span>
-                        <span id="stageStatus${i}" class="text-[10px] font-mono text-slate-500"></span>
-                    </div>
-                    <div id="stageTitle${i}" class="text-xs font-bold text-white mt-1.5">${names[i - 1] || ""}</div>
-                    <div id="stageDetail${i}" class="text-[11px] font-mono text-slate-400 mt-1 truncate"></div>
-                `;
-                stageGrid.appendChild(card);
-            }
-        };
-
-        const setStage = (id, status, detail = "", state = "active") => {
-            const statusEl = document.getElementById(`stageStatus${id}`);
-            const detailEl = document.getElementById(`stageDetail${id}`);
-            const cardEl = document.getElementById(`stageCard${id}`);
-            if (!statusEl || !detailEl || !cardEl) return;
-            statusEl.textContent = status;
-            detailEl.textContent = detail || status;
-            const colorMap = {
-                inactive: "text-slate-500",
-                active: "text-accentAmber",
-                done: "text-accentEmerald",
-                error: "text-accentRose"
+            const LANG_CONFIG = {
+                en: { htmlLang: "en", bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
+                ta: { htmlLang: "ta", bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
+                hi: { htmlLang: "hi", bcp47: "hi-IN", voiceIdle: "माइक्रोफ़ोन तैयार", voiceActive: "आवाज़ रिकॉर्ड हो रही है...", prompt: "अपना कमांड बोलें या टाइप करें...", btnStart: "वॉइस असिस्टेंट सक्रिय करने के लिए क्लिक करें", btnStop: "रोकने के लिए क्लिक करें" },
+                kn: { htmlLang: "kn", bcp47: "kn-IN", voiceIdle: "ಮೈಕ್ರೊಫೋನ್ ಸಿದ್ಧ", voiceActive: "ಧ್ವನಿ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ...", prompt: "ನಿಮ್ಮ ಆಜ್ಞೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...", btnStart: "ವಾಯ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ", btnStop: "ನಿಲ್ಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ" },
+                te: { htmlLang: "te", bcp47: "te-IN", voiceIdle: "మైక్రోఫోన్ సిద్ధంగా ఉంది", voiceActive: "వాయిస్ రికార్డింగ్...", prompt: "మీ ఆదేశాన్ని మాట్లాడండి లేదా టైప్ చేయండి...", btnStart: "వాయిస్ అసిస్టెంట్‌ను ఆన్ చేయడానికి క్లిక్ చేయండి", btnStop: "ఆపడానికి క్లిక్ చేయండి" },
+                ml: { htmlLang: "ml", bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് ചെയ്യുക" },
+                bn: { htmlLang: "bn", bcp47: "bn-IN", voiceIdle: "মাইক্রোফোন প্রস্তুত", voiceActive: "কণ্ঠস্বর রেকর্ড হচ্ছে...", prompt: "আপনার কমান্ড বলুন বা টাইপ করুন...", btnStart: "ভয়েস অ্যাসিস্ট্যান্ট চালু করতে ক্লিক করুন", btnStop: "বন্ধ করতে ক্লিক করুন" },
+                mr: { htmlLang: "mr", bcp47: "mr-IN", voiceIdle: "मायक्रोफोन सज्ज", voiceActive: "आवाज रेकॉर्ड होत आहे...", prompt: "तुमचा कमांड बोला किंवा टाइप करा...", btnStart: "व्हॉइस असिस्टंट सुरू करण्यासाठी क्लिक करा", btnStop: "थांबवण्यासाठी क्लिक करा" },
+                gu: { htmlLang: "gu", bcp47: "gu-IN", voiceIdle: "માઇક્રોફોન તૈયાર", voiceActive: "અવાજ રેકોર્ડ થઈ રહ્યો છે...", prompt: "તમારો આદેશ બોલો અથવા ટાઇપ કરો...", btnStart: "વૉઇસ આસિસ્ટન્ટ સક્રિય કરવા ક્લિક કરો", btnStop: "બંધ કરવા ક્લિક કરો" },
+                pa: { htmlLang: "pa", bcp47: "pa-IN", voiceIdle: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤਿਆਰ", voiceActive: "ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ...", prompt: "ਆਪਣੀ ਕਮਾਂਡ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ...", btnStart: "ਵੌਇਸ ਅਸਿਸਟੈਂਟ ਚਾਲੂ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ", btnStop: "ਰੋਕਣ ਲਈ ਕਲਿੱਕ ਕਰੋ" },
+                or: { htmlLang: "or", bcp47: "or-IN", voiceIdle: "ମାଇକ୍ରୋଫୋନ୍ ପ୍ରସ୍ତୁତ", voiceActive: "ଭଏସ୍ ରେକର୍ଡ ହେଉଛି...", prompt: "ଆପଣଙ୍କ କମାଣ୍ଡ କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ...", btnStart: "ଭଏସ୍ ଆସିଷ୍ଟାଣ୍ଟ୍ ସକ୍ରିୟ କରନ୍ତୁ", btnStop: "ବନ୍ଦ କରନ୍ତୁ" }
             };
-            statusEl.className = `text-[10px] font-mono font-bold ${colorMap[state] || "text-slate-400"}`;
-            cardEl.classList.toggle("border-accentCyan/50", state === "active");
-            cardEl.classList.toggle("border-accentEmerald/40", state === "done");
-            cardEl.classList.toggle("border-accentRose/60", state === "error");
-        };
 
-        const resetStages = () => {
-            const names = t("stageNames");
-            for (let i = 1; i <= 9; i++) {
-                const titleEl = document.getElementById(`stageTitle${i}`);
-                if (titleEl) titleEl.textContent = names[i - 1] || "";
-                setStage(i, t("stageInactive"), t("stageAwaiting"), "inactive");
-            }
-        };
+            const LOCALES = LANG_CONFIG;
 
-        const setMicState = (state, pillKey) => {
-            micConsoleFrame.dataset.state = state;
-            micStatePill.textContent = t(pillKey);
-        };
+            const I18N = {
+                en: {
+                    pageTitle: "Cognitive Speech AI — Real-Time Voice Console",
+                    backendChecking: "CHECKING...",
+                    backendOnline: "ONLINE",
+                    backendError: "ERROR",
+                    noError: "No errors recorded in this session.",
+                    noHistory: "No persisted commands loaded yet.",
+                    pillIdle: "IDLE",
+                    pillListening: "LISTENING",
+                    pillProcessing: "PROCESSING",
+                    pillSuccess: "DONE",
+                    pillError: "ERROR",
+                    pillUnsupported: "UNSUPPORTED",
+                    pillCancelled: "CANCELLED",
+                    stageInactive: "IDLE",
+                    stageAwaiting: "Awaiting execution",
+                    inputLabel: "INPUT",
+                    intentLabel: "INTENT",
+                    statusLabel: "STATUS",
+                    actionLabel: "ACTION",
+                    openTarget: "Open Target",
+                    errNotAllowed: "Microphone permission was denied.",
+                    errAudioCapture: "No microphone device was found.",
+                    errNoSpeech: "No speech detected.",
+                    errNetwork: "Speech recognition network error.",
+                    errLanguage: "Selected language is not supported by speech engine.",
+                    errUnsupported: "Web Speech API is not supported in this browser.",
+                    errInsecure: "Microphone requires HTTPS or localhost.",
+                    errPopup: "Popup blocked; use the link below to open.",
+                    stageNames: [
+                        "Live Audio Capture", "Speech-to-Text Engine", "Language Detection",
+                        "Intent Recognition", "Entity & Keyword Extraction", "Dynamic Module Selection",
+                        "Backend / API Execution", "Result Retrieval", "AI Voice Response"
+                    ]
+                }
+            };
 
-        const buildWaveBars = (containerId, colorClass) => {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            container.innerHTML = "";
-            for (let i = 0; i < 12; i++) {
-                const bar = document.createElement("span");
-                bar.className = `wave-bar ${colorClass}`;
-                bar.style.height = "6px";
-                bar.style.opacity = "0.35";
-                container.appendChild(bar);
-            }
-        };
+            const t = (key, lang = currentLang) => {
+                const pack = I18N[lang] || I18N.en;
+                if (pack && key in pack) return pack[key];
+                if (key in I18N.en) return I18N.en[key];
+                const cfg = LANG_CONFIG[lang] || LANG_CONFIG.en;
+                if (cfg && key in cfg) return cfg[key];
+                return key;
+            };
 
-        const startWaveFeedback = () => {
-            stopWaveFeedback();
-            const bars = Array.from(document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar"));
-            let phase = 0;
-            waveTimer = setInterval(() => {
-                phase += 0.45;
-                bars.forEach((bar, i) => {
-                    const h = Math.max(5, Math.round((0.5 + 0.5 * Math.sin(phase + i * 0.65)) * 30));
-                    bar.style.height = `${h}px`;
-                    bar.style.opacity = "0.9";
+            const PLATFORMS = [
+                {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "https://www.amazon.in/", "search": "/s?k="},
+                {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "https://www.flipkart.com/", "search": "/search?q="},
+                {"name": "myntra", "aliases": ["fashion", "clothes", "clothing"], "base": "https://www.myntra.com/", "search": "/"},
+                {"name": "meesho", "aliases": [], "base": "https://www.meesho.com/", "search": "/search?q="},
+                {"name": "ajio", "aliases": ["fashion shopping"], "base": "https://www.ajio.com/", "search": "/search/?text="},
+                {"name": "nykaa", "aliases": ["beauty", "cosmetics"], "base": "https://www.nykaa.com/", "search": "/search/result/?q="},
+                {"name": "ebay", "aliases": [], "base": "https://www.ebay.com/", "search": "/sch/i.html?_nkw="},
+                {"name": "walmart", "aliases": [], "base": "https://www.walmart.com/", "search": "/search?q="},
+                {"name": "aliexpress", "aliases": [], "base": "https://www.aliexpress.com/", "search": "/w/wholesale-"},
+                {"name": "etsy", "aliases": [], "base": "https://www.etsy.com/", "search": "/search?q="},
+                {"name": "play store", "aliases": ["google play store", "google play", "playstore"], "base": "https://play.google.com/store", "search": "/search?q="},
+                {"name": "zomato", "aliases": ["food", "restaurants", "biryani"], "base": "https://www.zomato.com/", "search": "/india?q="},
+                {"name": "swiggy", "aliases": [], "base": "https://www.swiggy.com/", "search": "/search?query="},
+                {"name": "blinkit", "aliases": ["instant grocery", "grocery delivery"], "base": "https://blinkit.com/", "search": "/s/?q="},
+                {"name": "zepto", "aliases": [], "base": "https://www.zeptonow.com/", "search": "/search?query="},
+                {"name": "bigbasket", "aliases": [], "base": "https://www.bigbasket.com/", "search": "/ps/?q="},
+                {"name": "ubereats", "aliases": [], "base": "https://www.ubereats.com/", "search": "/search?q="},
+                {"name": "doordash", "aliases": [], "base": "https://www.doordash.com/", "search": "/search/store/"},
+                {"name": "gmail", "aliases": ["google mail", "email", "mail", "inbox"], "base": "https://mail.google.com/mail/u/0/", "search": "#search/"},
+                {"name": "outlook", "aliases": ["microsoft mail"], "base": "https://outlook.live.com/", "search": "/mail/0/search/"},
+                {"name": "yahoo_mail", "aliases": ["yahoo mail"], "base": "https://mail.yahoo.com/", "search": "/d/search/keyword="},
+                {"name": "facebook", "aliases": ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], "base": "https://www.facebook.com/", "search": "/search/top/?q="},
+                {"name": "instagram", "aliases": ["insta"], "base": "https://www.instagram.com/", "search": "/explore/search/keyword/?q="},
+                {"name": "whatsapp", "aliases": ["whatsapp web", "message", "chat"], "base": "https://web.whatsapp.com/", "search": ""},
+                {"name": "telegram", "aliases": [], "base": "https://web.telegram.org/", "search": ""},
+                {"name": "messenger", "aliases": [], "base": "https://www.messenger.com/", "search": ""},
+                {"name": "x", "aliases": ["twitter"], "base": "https://x.com/", "search": "/search?q="},
+                {"name": "threads", "aliases": [], "base": "https://www.threads.com/", "search": "/search?q="},
+                {"name": "pinterest", "aliases": [], "base": "https://www.pinterest.com/", "search": "/search/pins/?q="},
+                {"name": "snapchat", "aliases": [], "base": "https://www.snapchat.com/", "search": ""},
+                {"name": "youtube", "aliases": ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], "base": "https://www.youtube.com/", "search": "/results?search_query="},
+                {"name": "youtube tv", "aliases": ["youtube television", "youtube live tv"], "base": "https://tv.youtube.com/", "search": ""},
+                {"name": "spotify", "aliases": [], "base": "https://open.spotify.com/", "search": "/search/"},
+                {"name": "netflix", "aliases": [], "base": "https://www.netflix.com/", "search": "/search?q="},
+                {"name": "prime_video", "aliases": ["prime video"], "base": "https://www.primevideo.com/", "search": "/search/ref=atv_nb_sr?phrase="},
+                {"name": "hotstar", "aliases": ["jiohotstar"], "base": "https://www.hotstar.com/", "search": "/in/search?q="},
+                {"name": "apple_music", "aliases": ["apple music"], "base": "https://music.apple.com/", "search": "/search?term="},
+                {"name": "soundcloud", "aliases": [], "base": "https://soundcloud.com/", "search": "/search?q="},
+                {"name": "twitch", "aliases": [], "base": "https://www.twitch.tv/", "search": "/search?term="},
+                {"name": "google", "aliases": ["google search", "web search"], "base": "https://www.google.com/", "search": "/search?q="},
+                {"name": "bing", "aliases": [], "base": "https://www.bing.com/", "search": "/search?q="},
+                {"name": "duckduckgo", "aliases": [], "base": "https://duckduckgo.com/", "search": "/?q="},
+                {"name": "news", "aliases": ["google news", "world news", "global news", "breaking news", "latest news", "current affairs"], "base": "https://news.google.com/", "search": "/search?q="},
+                {"name": "wikipedia", "aliases": ["wiki"], "base": "https://en.wikipedia.org/", "search": "/wiki/Special:Search?search="},
+                {"name": "reddit", "aliases": [], "base": "https://www.reddit.com/", "search": "/search/?q="},
+                {"name": "quora", "aliases": [], "base": "https://www.quora.com/", "search": "/search?q="},
+                {"name": "github", "aliases": [], "base": "https://github.com/", "search": "/search?q="},
+                {"name": "stackoverflow", "aliases": ["stack overflow"], "base": "https://stackoverflow.com/", "search": "/search?q="},
+                {"name": "gitlab", "aliases": [], "base": "https://gitlab.com/", "search": "/search?search="},
+                {"name": "bitbucket", "aliases": [], "base": "https://bitbucket.org/", "search": "/repo/all?name="},
+                {"name": "huggingface", "aliases": [], "base": "https://huggingface.co/", "search": "/search/full-text?q="},
+                {"name": "kaggle", "aliases": [], "base": "https://www.kaggle.com/", "search": "/search?q="},
+                {"name": "openai", "aliases": ["chatgpt", "ai assistant"], "base": "https://platform.openai.com/", "search": ""},
+                {"name": "claude", "aliases": [], "base": "https://claude.ai/", "search": ""},
+                {"name": "gemini", "aliases": [], "base": "https://gemini.google.com/", "search": ""},
+                {"name": "linkedin", "aliases": [], "base": "https://www.linkedin.com/", "search": "/search/results/all/?keywords="},
+                {"name": "microsoft_teams", "aliases": ["microsoft teams", "teams"], "base": "https://teams.microsoft.com/", "search": ""},
+                {"name": "slack", "aliases": [], "base": "https://slack.com/", "search": ""},
+                {"name": "notion", "aliases": [], "base": "https://www.notion.so/", "search": ""},
+                {"name": "trello", "aliases": [], "base": "https://trello.com/", "search": "/search?q="},
+                {"name": "asana", "aliases": [], "base": "https://app.asana.com/", "search": ""},
+                {"name": "google maps", "aliases": ["maps", "navigation"], "base": "https://www.google.com/maps", "search": "/search/"},
+                {"name": "google drive", "aliases": ["drive"], "base": "https://drive.google.com/drive/u/0/", "search": "/drive/search?q="},
+                {"name": "google calendar", "aliases": ["calendar", "schedule"], "base": "https://calendar.google.com/calendar/u/0/r", "search": "/calendar/u/0/r/search?q="},
+                {"name": "google meet", "aliases": ["meet"], "base": "https://meet.google.com/", "search": ""},
+                {"name": "google photos", "aliases": ["photos"], "base": "https://photos.google.com/", "search": ""},
+                {"name": "google docs", "aliases": ["docs"], "base": "https://docs.google.com/document/u/0/", "search": ""},
+                {"name": "google sheets", "aliases": ["sheets"], "base": "https://sheets.google.com/", "search": ""},
+                {"name": "dropbox", "aliases": [], "base": "https://www.dropbox.com/", "search": "/home"},
+                {"name": "redbus", "aliases": ["bus", "bus booking"], "base": "https://www.redbus.in/", "search": ""},
+                {"name": "irctc", "aliases": ["train", "railway"], "base": "https://www.irctc.co.in/", "search": "/nget/train-search"},
+                {"name": "makemytrip", "aliases": ["flight booking", "hotel booking"], "base": "https://www.makemytrip.com/", "search": ""},
+                {"name": "goibibo", "aliases": [], "base": "https://www.goibibo.com/", "search": ""},
+                {"name": "booking", "aliases": ["booking.com"], "base": "https://www.booking.com/", "search": "/searchresults.html?ss="},
+                {"name": "airbnb", "aliases": [], "base": "https://www.airbnb.com/", "search": "/s/"},
+                {"name": "rapido", "aliases": ["bike taxi", "auto ride", "rapido bike", "ராபிடோ", "रैपिडो", "ರಾಪಿಡೊ"], "base": "https://www.rapido.bike/", "search": ""},
+                {"name": "uber", "aliases": ["cab", "taxi"], "base": "https://www.uber.com/", "search": ""},
+                {"name": "ola", "aliases": [], "base": "https://www.olacabs.com/", "search": ""},
+                {"name": "skyscanner", "aliases": [], "base": "https://www.skyscanner.co.in/", "search": "/transport/flights/"},
+                {"name": "tripadvisor", "aliases": [], "base": "https://www.tripadvisor.com/", "search": "/Search?q="},
+                {"name": "sbi", "aliases": ["state bank of india"], "base": "https://www.onlinesbi.sbi/", "search": ""},
+                {"name": "hdfc", "aliases": [], "base": "https://www.hdfcbank.com/", "search": ""},
+                {"name": "icici", "aliases": [], "base": "https://www.icicibank.com/", "search": ""},
+                {"name": "axis", "aliases": [], "base": "https://www.axisbank.com/", "search": ""},
+                {"name": "phonepe", "aliases": [], "base": "https://www.phonepe.com/", "search": ""},
+                {"name": "paytm", "aliases": [], "base": "https://paytm.com/", "search": ""},
+                {"name": "razorpay", "aliases": [], "base": "https://razorpay.com/", "search": ""},
+                {"name": "practo", "aliases": ["doctor", "hospital"], "base": "https://www.practo.com/", "search": "/search"},
+                {"name": "apollo", "aliases": ["apollo healthcare"], "base": "https://www.apollo247.com/", "search": ""},
+                {"name": "tata_1mg", "aliases": ["tata 1mg", "medicine", "pharmacy"], "base": "https://www.1mg.com/", "search": "/search/all?name="},
+                {"name": "pharmeasy", "aliases": [], "base": "https://pharmeasy.in/", "search": "/search/all?name="},
+                {"name": "netmeds", "aliases": [], "base": "https://www.netmeds.com/", "search": "/catalogsearch/result?q="},
+                {"name": "webmd", "aliases": [], "base": "https://www.webmd.com/", "search": "/search/search_results/default.aspx?query="},
+                {"name": "coursera", "aliases": [], "base": "https://www.coursera.org/", "search": "/search?query="},
+                {"name": "udemy", "aliases": [], "base": "https://www.udemy.com/", "search": "/courses/search/?q="},
+                {"name": "edx", "aliases": [], "base": "https://www.edx.org/", "search": "/search?q="},
+                {"name": "w3schools", "aliases": [], "base": "https://www.w3schools.com/", "search": ""},
+                {"name": "geeksforgeeks", "aliases": [], "base": "https://www.geeksforgeeks.org/", "search": "/?s="},
+                {"name": "weather", "aliases": ["forecast", "temperature"], "base": "https://weather.com/", "search": "/weather/today/l/"},
+                {"name": "timeanddate", "aliases": ["world time", "timezone"], "base": "https://www.timeanddate.com/", "search": "/worldclock/"},
+                {"name": "uidai", "aliases": ["id verification"], "base": "https://uidai.gov.in/", "search": ""},
+                {"name": "digilocker", "aliases": [], "base": "https://www.digilocker.gov.in/", "search": ""},
+                {"name": "incometax", "aliases": ["income tax", "itr"], "base": "https://www.incometax.gov.in/", "search": "/iec/foportal/"},
+                {"name": "passport", "aliases": ["passport seva"], "base": "https://www.passportindia.gov.in/", "search": ""},
+                {"name": "parivahan", "aliases": ["driving licence", "vehicle registration"], "base": "https://parivahan.gov.in/", "search": ""},
+                {"name": "google_home", "aliases": ["google home", "smart home"], "base": "https://home.google.com/", "search": ""},
+                {"name": "home_assistant", "aliases": ["home assistant"], "base": "https://www.home-assistant.io/", "search": ""},
+                {"name": "aws", "aliases": ["amazon cloud"], "base": "https://aws.amazon.com/", "search": "/search/"},
+                {"name": "azure", "aliases": [], "base": "https://azure.microsoft.com/", "search": ""},
+                {"name": "google_cloud", "aliases": ["google cloud"], "base": "https://cloud.google.com/", "search": ""},
+            ];
+
+            const NEARBY_MAP = [
+                { keys: ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল", "ସ୍କୁଲ"], q: "schools" },
+                { keys: ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ", "କଲେଜ"], q: "colleges" },
+                { keys: ["hospital", "hospitals", "clinic", "மருத்துவமனை", "अस्पताल", "ಆಸ್ಪತ್ರೆ", "ఆసుపత్రి", "ആശുപത്രി", "હોસ્પિટલ", "হাসপাতাল", "ଡାକ୍ତରଖାନା"], q: "hospitals" },
+                { keys: ["medical", "pharmacy", "chemist", "medicine", "மருந்தகம்", "मेडिकल", "ಮೆಡಿಕಲ್", "మెడికల్", "മെഡിക്കൽ", "મેડિકલ"], q: "medical shops pharmacy" },
+                { keys: ["grocery", "groceries", "supermarket", "kirana", "மளிகை", "किराना", "ಕಿರಾಣಿ", "కిరాణా", "പലചരക്ക്", "કરિયાણા"], q: "grocery shops" },
+                { keys: ["vegetable", "vegetables", "sabzi", "mandi", "காய்கறி", "सब्जी", "ತರಕಾರಿ", "కూరగాయలు", "പച്ചക്കറി", "શાકભાજી"], q: "vegetable markets" }
+            ];
+
+            const savedLang = (() => {
+                try {
+                    const v = localStorage.getItem(STORAGE_LANG_KEY);
+                    return v && LOCALES[v] ? v : "en";
+                } catch {
+                    return "en";
+                }
+            })();
+
+            let currentLang = savedLang;
+            let backendBadgeState = "checking";
+            let lastErrorKey = "noError";
+            let lastErrorCustom = "";
+            let isListening = false;
+            let manualStopRequested = false;
+            let recognition = null;
+            let lastHandledResultIndex = -1;
+            let lastContext = { platform: null, query: null, area: null };
+            let currentArea = null;
+            let currentCoords = null;
+            let sessionHistory = [];
+            let waveTimer = null;
+
+            const langSelect = document.getElementById("langSelect");
+            const backendBadge = document.getElementById("backendBadge");
+            const sameTabToggle = document.getElementById("sameTabToggle");
+            const continuousToggle = document.getElementById("continuousToggle");
+            const ttsToggle = document.getElementById("ttsToggle");
+            const voiceTranscript = document.getElementById("voiceTranscript");
+            const voiceStatusText = document.getElementById("voiceStatusText");
+            const voiceStatusDot = document.getElementById("voiceStatusDot");
+            const micConsoleFrame = document.getElementById("micConsoleFrame");
+            const micStatePill = document.getElementById("micStatePill");
+            const btnVoiceTrigger = document.getElementById("btnVoiceTrigger");
+            const btnVoiceCaption = document.getElementById("btnVoiceCaption");
+            const voiceText = document.getElementById("voiceText");
+            const consolePromptTitle = document.getElementById("consolePromptTitle");
+            const stageGrid = document.getElementById("stageGrid");
+
+            const buildStageCards = () => {
+                stageGrid.innerHTML = "";
+                const names = t("stageNames");
+                for (let i = 1; i <= 9; i++) {
+                    const card = document.createElement("div");
+                    card.id = `stageCard${i}`;
+                    card.className = "panel-card p-3.5 rounded-2xl border border-lineSoft/70 flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono font-bold text-accentCyan">${String(i).padStart(2, "0")}</span>
+                            <span id="stageStatus${i}" class="text-[10px] font-mono text-slate-500"></span>
+                        </div>
+                        <div id="stageTitle${i}" class="text-xs font-bold text-white mt-1.5">${names[i - 1] || ""}</div>
+                        <div id="stageDetail${i}" class="text-[11px] font-mono text-slate-400 mt-1 truncate"></div>
+                    `;
+                    stageGrid.appendChild(card);
+                }
+            };
+
+            const setStage = (id, status, detail = "", state = "active") => {
+                const statusEl = document.getElementById(`stageStatus${id}`);
+                const detailEl = document.getElementById(`stageDetail${id}`);
+                const cardEl = document.getElementById(`stageCard${id}`);
+                if (!statusEl || !detailEl || !cardEl) return;
+                statusEl.textContent = status;
+                detailEl.textContent = detail || status;
+                const colorMap = {
+                    inactive: "text-slate-500",
+                    active: "text-accentAmber",
+                    done: "text-accentEmerald",
+                    error: "text-accentRose"
+                };
+                statusEl.className = `text-[10px] font-mono font-bold ${colorMap[state] || "text-slate-400"}`;
+                cardEl.classList.toggle("border-accentCyan/50", state === "active");
+                cardEl.classList.toggle("border-accentEmerald/40", state === "done");
+                cardEl.classList.toggle("border-accentRose/60", state === "error");
+            };
+
+            const resetStages = () => {
+                const names = t("stageNames");
+                for (let i = 1; i <= 9; i++) {
+                    const titleEl = document.getElementById(`stageTitle${i}`);
+                    if (titleEl) titleEl.textContent = names[i - 1] || "";
+                    setStage(i, t("stageInactive"), t("stageAwaiting"), "inactive");
+                }
+            };
+
+            const setMicState = (state, pillKey) => {
+                micConsoleFrame.dataset.state = state;
+                micStatePill.textContent = t(pillKey);
+            };
+
+            const buildWaveBars = (containerId, colorClass) => {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = "";
+                for (let i = 0; i < 12; i++) {
+                    const bar = document.createElement("span");
+                    bar.className = `wave-bar ${colorClass}`;
+                    bar.style.height = "6px";
+                    bar.style.opacity = "0.35";
+                    container.appendChild(bar);
+                }
+            };
+
+            const startWaveFeedback = () => {
+                stopWaveFeedback();
+                const bars = Array.from(document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar"));
+                let phase = 0;
+                waveTimer = setInterval(() => {
+                    phase += 0.45;
+                    bars.forEach((bar, i) => {
+                        const h = Math.max(5, Math.round((0.5 + 0.5 * Math.sin(phase + i * 0.65)) * 30));
+                        bar.style.height = `${h}px`;
+                        bar.style.opacity = "0.9";
+                    });
+                }, 90);
+            };
+
+            const stopWaveFeedback = () => {
+                if (waveTimer) {
+                    clearInterval(waveTimer);
+                    waveTimer = null;
+                }
+                document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar").forEach((bar) => {
+                    bar.style.height = "6px";
+                    bar.style.opacity = "0.35";
                 });
-            }, 90);
-        };
-
-        const stopWaveFeedback = () => {
-            if (waveTimer) {
-                clearInterval(waveTimer);
-                waveTimer = null;
-            }
-            document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar").forEach((bar) => {
-                bar.style.height = "6px";
-                bar.style.opacity = "0.35";
-            });
-        };
-
-        const renderErrorBanner = () => {
-            const el = document.getElementById("lastErrorBanner");
-            if (!el) return;
-            const isError = Boolean(lastErrorCustom) || lastErrorKey !== "noError";
-            el.textContent = lastErrorCustom || t(lastErrorKey);
-            el.className = isError ? "text-xs font-mono text-accentRose mt-1" : "text-xs font-mono text-slate-400 mt-1";
-        };
-
-        const setErrorKey = (key, custom = "") => {
-            lastErrorKey = key;
-            lastErrorCustom = custom;
-            renderErrorBanner();
-        };
-
-        const renderBackendBadge = () => {
-            const map = {
-                online: ["backendOnline", "text-accentEmerald"],
-                error: ["backendError", "text-accentRose"],
-                checking: ["backendChecking", "text-accentAmber"]
             };
-            const [key, cls] = map[backendBadgeState] || map.checking;
-            backendBadge.textContent = t(key);
-            backendBadge.className = `text-[11px] font-mono font-bold ${cls}`;
-        };
 
-        const applyStaticTranslations = () => {
-            const loc = LOCALES[currentLang] || LOCALES.en;
-            document.documentElement.lang = loc.htmlLang;
-            document.title = t("pageTitle");
+            const renderErrorBanner = () => {
+                const el = document.getElementById("lastErrorBanner");
+                if (!el) return;
+                const isError = Boolean(lastErrorCustom) || lastErrorKey !== "noError";
+                el.textContent = lastErrorCustom || t(lastErrorKey);
+                el.className = isError ? "text-xs font-mono text-accentRose mt-1" : "text-xs font-mono text-slate-400 mt-1";
+            };
 
-            document.querySelectorAll("[data-i18n]").forEach((el) => {
-                const key = el.getAttribute("data-i18n");
-                if (key) el.textContent = t(key);
-            });
-            document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-                const key = el.getAttribute("data-i18n-placeholder");
-                if (key) el.setAttribute("placeholder", t(key));
-            });
-            document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-                const key = el.getAttribute("data-i18n-aria");
-                if (key) el.setAttribute("aria-label", t(key));
-            });
+            const setErrorKey = (key, custom = "") => {
+                lastErrorKey = key;
+                lastErrorCustom = custom;
+                renderErrorBanner();
+            };
 
-            voiceStatusText.textContent = isListening ? t("voiceActive") : t("voiceIdle");
-            voiceText.textContent = isListening ? t("btnStop") : t("btnStart");
-            consolePromptTitle.textContent = t("prompt");
-            btnVoiceTrigger?.setAttribute("aria-pressed", String(isListening));
-            renderBackendBadge();
-            renderErrorBanner();
-            resetStages();
-        };
+            const renderBackendBadge = () => {
+                const map = {
+                    online: ["backendOnline", "text-accentEmerald"],
+                    error: ["backendError", "text-accentRose"],
+                    checking: ["backendChecking", "text-accentAmber"]
+                };
+                const [key, cls] = map[backendBadgeState] || map.checking;
+                backendBadge.textContent = t(key);
+                backendBadge.className = `text-[11px] font-mono font-bold ${cls}`;
+            };
 
-        const isSafeHttpUrl = (url) => {
-            try {
-                const u = new URL(url);
-                return u.protocol === "https:" || u.protocol === "http:";
-            } catch {
-                return false;
-            }
-        };
+            const applyStaticTranslations = () => {
+                const loc = LOCALES[currentLang] || LOCALES.en;
+                document.documentElement.lang = loc.htmlLang;
+                document.title = t("pageTitle");
 
-        const detectScriptLanguage = (text, fallbackLang) => {
-            if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
-            if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
-            if (/[\u0C00-\u0C7F]/.test(text)) return "te";
-            if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
-            if (/[\u0980-\u09FF]/.test(text)) return "bn";
-            if (/[\u0A80-\u0AFF]/.test(text)) return "gu";
-            if (/[\u0A00-\u0A7F]/.test(text)) return "pa";
-            if (/[\u0B00-\u0B7F]/.test(text)) return "or";
-            if (/[\u0900-\u097F]/.test(text)) return fallbackLang === "mr" ? "mr" : "hi";
-            return fallbackLang || "en";
-        };
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n");
+                    if (key) el.textContent = t(key);
+                });
+                document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n-placeholder");
+                    if (key) el.setAttribute("placeholder", t(key));
+                });
+                document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+                    const key = el.getAttribute("data-i18n-aria");
+                    if (key) el.setAttribute("aria-label", t(key));
+                });
 
-        const normalizeAndTokenize = (raw) => {
-            const normalized = String(raw || "").toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ").trim();
-            const tokens = normalized ? normalized.split(" ") : [];
-            return { normalized, tokens };
-        };
+                voiceStatusText.textContent = isListening ? t("voiceActive") : t("voiceIdle");
+                voiceText.textContent = isListening ? t("btnStop") : t("btnStart");
+                consolePromptTitle.textContent = t("prompt");
+                btnVoiceTrigger?.setAttribute("aria-pressed", String(isListening));
+                renderBackendBadge();
+                renderErrorBanner();
+                resetStages();
+            };
 
-        const buildSearchUrl = (route, query) => {
-            const base = route.base.replace(/\/$/, "");
-            const search = route.search || "";
-            if (!query || !search) return route.base;
-            const encoded = route.name === "gmail"
-                ? encodeURIComponent(query)
-                : encodeURIComponent(query).replace(/%20/g, "+");
-            const sep = search.startsWith("#") || search.startsWith("/") ? "" : "/";
-            return `${base}${sep}${search}${encoded}`;
-        };
-
-        const resolveNearbyLocation = (rawCommand) => {
-            const text = String(rawCommand || "").trim();
-            const lower = text.toLowerCase();
-            const hasCue = /(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি|ନିକଟ)/i.test(lower)
-                || /\b(?:in|at|near|around)\s+\S+/i.test(lower);
-            if (!hasCue) return null;
-
-            const locMatch = text.match(/(?:^|\s)(?:in|at|near|around)\s+([^\n,?.!]{2,50})$/i);
-            const explicitArea = locMatch ? locMatch[1].replace(/\b(please|now|today)\b/gi, "").trim() : "";
-            const area = explicitArea || currentArea || lastContext.area;
-            if (!area) return null;
-
-            for (const item of NEARBY_MAP) {
-                if (item.keys.some((k) => lower.includes(k.toLowerCase()))) {
-                    const coordsSuffix = !explicitArea && currentCoords ? `/@${currentCoords.lat},${currentCoords.lon},14z` : "";
-                    return {
-                        status: "success",
-                        intent: "NEARBY_PLACES",
-                        platform: "google maps",
-                        query: `${item.q} near ${area}`,
-                        action: `Finding ${item.q} near ${area}`,
-                        url: `[https://www.google.com/maps/search/$](https://www.google.com/maps/search/$){encodeURIComponent(`${item.q} near ${area}`)}${coordsSuffix}`
-                    };
+            const isSafeHttpUrl = (url) => {
+                try {
+                    const u = new URL(url);
+                    return u.protocol === "https:" || u.protocol === "http:";
+                } catch {
+                    return false;
                 }
-            }
-            return null;
-        };
+            };
 
-        const resolveClientCommand = (rawCommand, normalized) => {
-            const original = String(rawCommand || "").trim();
-            if (!original) return null;
+            const detectScriptLanguage = (text, fallbackLang) => {
+                if (/[\u0B80-\u0BFF]/.test(text)) return "ta";
+                if (/[\u0C80-\u0CFF]/.test(text)) return "kn";
+                if (/[\u0C00-\u0C7F]/.test(text)) return "te";
+                if (/[\u0D00-\u0D7F]/.test(text)) return "ml";
+                if (/[\u0980-\u09FF]/.test(text)) return "bn";
+                if (/[\u0A80-\u0AFF]/.test(text)) return "gu";
+                if (/[\u0A00-\u0A7F]/.test(text)) return "pa";
+                if (/[\u0B00-\u0B7F]/.test(text)) return "or";
+                if (/[\u0900-\u097F]/.test(text)) return fallbackLang === "mr" ? "mr" : "hi";
+                return fallbackLang || "en";
+            };
 
-            const followUpMatch = normalized.match(/^(?:search|find|play|look up)\s+(?:for\s+)?(.+)$/i);
-            if (followUpMatch && lastContext.platform && !/\b(gmail|youtube|amazon|flipkart|google|github|whatsapp|maps)\b/i.test(normalized)) {
-                const route = PLATFORMS.find((p) => p.name === lastContext.platform);
-                if (route && route.search && route.search !== "/") {
-                    const q = followUpMatch[1].trim();
+            const normalizeAndTokenize = (raw) => {
+                const normalized = String(raw || "").toLowerCase().replace(/[’']/g, "").replace(/\s+/g, " ").trim();
+                const tokens = normalized ? normalized.split(" ") : [];
+                return { normalized, tokens };
+            };
+
+            const buildSearchUrl = (route, query) => {
+                const base = route.base.replace(/\/$/, "");
+                const search = route.search || "";
+                if (!query || !search) return route.base;
+                const encoded = route.name === "gmail"
+                    ? encodeURIComponent(query)
+                    : encodeURIComponent(query).replace(/%20/g, "+");
+                const sep = search.startsWith("#") || search.startsWith("/") ? "" : "/";
+                return `${base}${sep}${search}${encoded}`;
+            };
+
+            const resolveNearbyLocation = (rawCommand) => {
+                const text = String(rawCommand || "").trim();
+                const lower = text.toLowerCase();
+                const hasCue = /(nearby|near me|around me|அருகிலுள்ள|पास|ಹತ್ತಿರ|దగ్గరలో|സമീപത്ത്|નજીક|কাছাকাছি|ନିକଟ)/i.test(lower)
+                    || /\b(?:in|at|near|around)\s+\S+/i.test(lower);
+                if (!hasCue) return null;
+
+                const locMatch = text.match(/(?:^|\s)(?:in|at|near|around)\s+([^\n,?.!]{2,50})$/i);
+                const explicitArea = locMatch ? locMatch[1].replace(/\b(please|now|today)\b/gi, "").trim() : "";
+                const area = explicitArea || currentArea || lastContext.area;
+                if (!area) return null;
+
+                for (const item of NEARBY_MAP) {
+                    if (item.keys.some((k) => lower.includes(k.toLowerCase()))) {
+                        const coordsSuffix = !explicitArea && currentCoords ? `/@${currentCoords.lat},${currentCoords.lon},14z` : "";
+                        return {
+                            status: "success",
+                            intent: "NEARBY_PLACES",
+                            platform: "google maps",
+                            query: `${item.q} near ${area}`,
+                            action: `Finding ${item.q} near ${area}`,
+                            url: `https://www.google.com/maps/search/${encodeURIComponent(`${item.q} near ${area}`)}${coordsSuffix}`
+                        };
+                    }
+                }
+                return null;
+            };
+
+            const resolveClientCommand = (rawCommand, normalized) => {
+                const original = String(rawCommand || "").trim();
+                if (!original) return null;
+
+                const followUpMatch = normalized.match(/^(?:search|find|play|look up)\s+(?:for\s+)?(.+)$/i);
+                if (followUpMatch && lastContext.platform && !/\b(gmail|youtube|amazon|flipkart|google|github|whatsapp|maps)\b/i.test(normalized)) {
+                    const route = PLATFORMS.find((p) => p.name === lastContext.platform);
+                    if (route && route.search && route.search !== "/") {
+                        const q = followUpMatch[1].trim();
+                        return {
+                            status: "success",
+                            intent: `SEARCH_${route.name.toUpperCase()}`,
+                            platform: route.name,
+                            query: q,
+                            action: `Searching ${route.name} for "${q}"`,
+                            url: buildSearchUrl(route, q)
+                        };
+                    }
+                }
+
+                const nearby = resolveNearbyLocation(original);
+                if (nearby) return nearby;
+
+                const urlMatch = original.match(/https?:\/\/\S+/i);
+                if (urlMatch) {
+                    const u = urlMatch[0].replace(/[.,!?]+$/, "");
+                    if (isSafeHttpUrl(u)) return { status: "success", intent: "DIRECT_URL", platform: "url", query: "", action: `Opening ${u}`, url: u };
+                }
+
+                const routes = PLATFORMS
+                    .flatMap((route) => [route.name, ...(route.aliases || [])].map((label) => ({ label, route })))
+                    .sort((a, b) => b.label.length - a.label.length);
+
+                for (const { label, route } of routes) {
+                    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    const isAscii = /^[a-z0-9._\s-]+$/i.test(label);
+                    const pattern = isAscii ? new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i") : new RegExp(escaped, "i");
+                    const match = normalized.match(pattern);
+                    if (!match) continue;
+
+                    const remainder = normalized
+                        .replace(match[0], " ")
+                        .replace(/^(please|open|launch|start|go to|navigate to|visit|show|search|find|play|look up)\s+/i, "")
+                        .replace(/\b(and|please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
+                        .replace(/\s+/g, " ")
+                        .trim();
+
+                    const canSearch = Boolean(remainder && route.search && route.search !== "/");
                     return {
                         status: "success",
-                        intent: `SEARCH_${route.name.toUpperCase()}`,
+                        intent: canSearch ? `SEARCH_${route.name.toUpperCase()}` : `OPEN_${route.name.toUpperCase()}`,
                         platform: route.name,
-                        query: q,
-                        action: `Searching ${route.name} for "${q}"`,
-                        url: buildSearchUrl(route, q)
+                        query: canSearch ? remainder : "",
+                        action: canSearch ? `Opening ${route.name} and searching for "${remainder}"` : `Opening ${route.name}`,
+                        url: canSearch ? buildSearchUrl(route, remainder) : route.base
                     };
                 }
-            }
 
-            const nearby = resolveNearbyLocation(original);
-            if (nearby) return nearby;
-
-            const urlMatch = original.match(/https?:\/\/\S+/i);
-            if (urlMatch) {
-                const u = urlMatch[0].replace(/[.,!?]+$/, "");
-                if (isSafeHttpUrl(u)) return { status: "success", intent: "DIRECT_URL", platform: "url", query: "", action: `Opening ${u}`, url: u };
-            }
-
-            const routes = PLATFORMS
-                .flatMap((route) => [route.name, ...(route.aliases || [])].map((label) => ({ label, route })))
-                .sort((a, b) => b.label.length - a.label.length);
-
-            for (const { label, route } of routes) {
-                const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-                const isAscii = /^[a-z0-9._\s-]+$/i.test(label);
-                const pattern = isAscii ? new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i") : new RegExp(escaped, "i");
-                const match = normalized.match(pattern);
-                if (!match) continue;
-
-                const remainder = normalized
-                    .replace(match[0], " ")
-                    .replace(/^(please|open|launch|start|go to|navigate to|visit|show|search|find|play|look up)\s+/i, "")
-                    .replace(/\b(and|please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
-                    .replace(/\s+/g, " ")
-                    .trim();
-
-                const canSearch = Boolean(remainder && route.search && route.search !== "/");
                 return {
                     status: "success",
-                    intent: canSearch ? `SEARCH_${route.name.toUpperCase()}` : `OPEN_${route.name.toUpperCase()}`,
-                    platform: route.name,
-                    query: canSearch ? remainder : "",
-                    action: canSearch ? `Opening ${route.name} and searching for "${remainder}"` : `Opening ${route.name}`,
-                    url: canSearch ? buildSearchUrl(route, remainder) : route.base
+                    intent: "GLOBAL_WEB_SEARCH",
+                    platform: "google",
+                    query: original,
+                    action: `Searching Google for "${original}"`,
+                    url: `https://www.google.com/search?q=${encodeURIComponent(original)}`
                 };
-            }
-
-            return {
-                status: "success",
-                intent: "GLOBAL_WEB_SEARCH",
-                platform: "google",
-                query: original,
-                action: `Searching Google for "${original}"`,
-                url: `[https://www.google.com/search?q=$](https://www.google.com/search?q=$){encodeURIComponent(original)}`
             };
-        };
 
-        const renderHistoryTable = (items) => {
-            const tbody = document.getElementById("historyTableBody");
-            const countEl = document.getElementById("metricDbCount");
-            if (!tbody) return;
-            if (countEl) countEl.textContent = String(items.length);
-            if (!items.length) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500 italic">${t("noHistory")}</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = "";
-            items.slice(0, 25).forEach((row) => {
-                const tr = document.createElement("tr");
-                const timeStr = row.created_at ? new Date(row.created_at).toLocaleTimeString() : "--";
-                const cells = [timeStr, row.mode || "--", row.raw_command || "--", row.intent || "--", row.status || "--", row.duration_ms != null ? String(row.duration_ms) : "--"];
-                cells.forEach((val, idx) => {
-                    const td = document.createElement("td");
-                    td.className = idx === 2 ? "py-2 pr-3 max-w-xs truncate" : "py-2 pr-3";
-                    if (idx === 4) {
-                        td.className = val === "EXECUTED" || val === "SUCCESS" ? "py-2 pr-3 text-accentEmerald font-bold" : "py-2 pr-3 text-accentRose font-bold";
-                    }
-                    td.textContent = val;
-                    tr.appendChild(td);
-                });
-                tbody.appendChild(tr);
-            });
-        };
-
-        const syncHistoryFromBackend = async () => {
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/history?limit=25`);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const data = await res.json();
-                const items = Array.isArray(data.items) ? data.items : [];
-                sessionHistory = items;
-                renderHistoryTable(items);
-            } catch (err) {
-                renderHistoryTable(sessionHistory);
-                setErrorKey("backendError", `History sync failed (${err.message})`);
-            }
-        };
-
-        const checkHealth = async () => {
-            backendBadgeState = "checking";
-            renderBackendBadge();
-            const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-            try {
-                const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
-                clearTimeout(timer);
-                document.getElementById("metricHttpStatus").textContent = String(res.status);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                backendBadgeState = "online";
-                renderBackendBadge();
-                await syncHistoryFromBackend();
-            } catch (err) {
-                clearTimeout(timer);
-                document.getElementById("metricHttpStatus").textContent = "ERR";
-                backendBadgeState = "error";
-                renderBackendBadge();
-                setErrorKey("backendError", err.message);
-            }
-        };
-
-        const pickBestVoice = (bcp47) => {
-            if (!("speechSynthesis" in window)) return null;
-            const voices = window.speechSynthesis.getVoices() || [];
-            const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === bcp47.toLowerCase());
-            if (exact) return exact;
-            const prefix = bcp47.split("-")[0].toLowerCase();
-            return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
-        };
-
-        const speakReply = (text, langCode) => {
-            if (!ttsToggle?.checked || !("speechSynthesis" in window) || !text) {
-                setStage(9, t("stageInactive"), "TTS disabled", "inactive");
-                return;
-            }
-            const targetLang = LOCALES[langCode] ? langCode : currentLang;
-            const bcp47 = (LOCALES[targetLang] || LOCALES.en).bcp47;
-            setStage(9, t("pillProcessing"), `${bcp47}`, "active");
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = bcp47;
-            const voice = pickBestVoice(bcp47);
-            if (voice) utter.voice = voice;
-            utter.onend = () => setStage(9, t("pillSuccess"), text, "done");
-            utter.onerror = (e) => setStage(9, t("pillError"), e.error || "TTS", "error");
-            window.speechSynthesis.speak(utter);
-        };
-
-        const renderTranscript = (mode, command, data, statusLabel, interimText = "") => {
-            voiceTranscript.textContent = "";
-            const rows = [
-                { cls: "text-accentCyan", text: `${t("inputLabel")} [${mode}]: ${command}` },
-                { cls: "text-accentViolet mt-1", text: `${t("intentLabel")}: ${data.intent || "UNKNOWN"} | ${t("statusLabel")}: ${statusLabel}` },
-                { cls: "text-accentEmerald mt-2", text: `${t("actionLabel")}: ${data.action || ""}` }
-            ];
-            if (interimText) {
-                rows.push({ cls: "text-slate-400 italic mt-2 text-xs", text: `${t("pillListening")}: ${interimText}` });
-            }
-            rows.forEach(({ cls, text }) => {
-                const div = document.createElement("div");
-                div.className = cls;
-                div.textContent = text;
-                voiceTranscript.appendChild(div);
-            });
-            if (data.url && isSafeHttpUrl(data.url)) {
-                const a = document.createElement("a");
-                a.href = data.url;
-                a.target = sameTabToggle?.checked ? "_self" : "_blank";
-                a.rel = "noopener noreferrer";
-                a.textContent = `${t("openTarget")}: ${data.url}`;
-                a.className = "block mt-3 text-accentCyan underline text-xs font-mono hover:text-white";
-                voiceTranscript.appendChild(a);
-            }
-        };
-
-        const navigateToUrl = (url, forceSameTab) => {
-            if (!url || !isSafeHttpUrl(url)) return false;
-            if (forceSameTab) {
-                window.location.assign(url);
-                return true;
-            }
-            const win = window.open(url, "_blank", "noopener,noreferrer");
-            return Boolean(win);
-        };
-
-        async function processPipelineCommand(rawCommand, mode = "TEXT") {
-            const command = String(rawCommand || "").trim();
-            if (!command) return;
-
-            const startedAt = performance.now();
-            setMicState("processing", "pillProcessing");
-
-            if (mode !== "VOICE") {
-                setStage(1, t("pillSuccess"), mode, "done");
-                setStage(2, t("pillSuccess"), command, "done");
-            } else {
-                setStage(2, t("pillSuccess"), command, "done");
-            }
-
-            const detectedLang = detectScriptLanguage(command, currentLang);
-            const responseLang = currentLang;
-            const locale = (LOCALES[responseLang] || LOCALES.en).bcp47;
-            setStage(3, t("pillSuccess"), `${detectedLang.toUpperCase()} -> ${responseLang.toUpperCase()}`, "done");
-
-            const { normalized, tokens } = normalizeAndTokenize(command);
-            document.getElementById("diagDetectedLang").textContent = `${detectedLang.toUpperCase()} (${locale})`;
-
-            setStage(4, t("pillProcessing"), normalized, "active");
-            const resolved = resolveClientCommand(command, normalized);
-            if (!resolved || !isSafeHttpUrl(resolved.url)) {
-                setStage(4, t("pillError"), command, "error");
-                setMicState("error", "pillError");
-                return;
-            }
-            setStage(4, t("pillSuccess"), resolved.intent, "done");
-
-            const entitySummary = `${resolved.platform || "-"} | ${resolved.query || "-"} | n=${tokens.length}`;
-            document.getElementById("diagEntities").textContent = entitySummary;
-            setStage(5, t("pillSuccess"), entitySummary, "done");
-
-            const moduleName = `${resolved.platform || "web"}_executor`;
-            document.getElementById("diagModule").textContent = moduleName;
-            setStage(6, t("pillSuccess"), moduleName, "done");
-
-            document.getElementById("diagContext").textContent = `${resolved.platform || "web"} :: ${resolved.query || "open"}`;
-            setStage(7, t("pillProcessing"), "/api/command", "active");
-
-            let backendData = null;
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-                const res = await fetch(`${BACKEND_URL}/api/command`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        command,
-                        normalized_command: normalized,
-                        detected_lang: detectedLang,
-                        lang: responseLang,
-                        selected_language: responseLang,
-                        recognition_locale: (LOCALES[currentLang] || LOCALES.en).bcp47,
-                        response_language: responseLang,
-                        speech_output_language: locale,
-                        mode,
-                        area: currentArea,
-                        coords: currentCoords,
-                        context: lastContext,
-                        resolved_preview: resolved
-                    }),
-                    signal: controller.signal
-                });
-                clearTimeout(timer);
-                document.getElementById("metricHttpStatus").textContent = String(res.status);
-                if (!res.ok) {
-                    const errBody = await res.text().catch(() => "");
-                    throw new Error(`HTTP ${res.status} ${errBody.slice(0, 120)}`);
-                }
-                backendData = await res.json();
-                backendBadgeState = "online";
-                renderBackendBadge();
-                setStage(7, t("pillSuccess"), `HTTP ${res.status}`, "done");
-            } catch (err) {
-                const elapsed = Math.round(performance.now() - startedAt);
-                document.getElementById("metricLatency").textContent = `${elapsed}ms`;
-                setStage(7, t("pillError"), err.message, "error");
-                setStage(8, t("pillError"), "", "error");
-                setStage(9, t("stageInactive"), "", "inactive");
-                setMicState("error", "pillError");
-                backendBadgeState = "error";
-                renderBackendBadge();
-                setErrorKey("backendError", err.message);
-                renderTranscript(mode, command, { intent: resolved.intent, action: err.message }, t("pillError"));
-                sessionHistory.unshift({ created_at: new Date().toISOString(), mode, raw_command: command, intent: resolved.intent, status: "FAILED", duration_ms: elapsed });
-                renderHistoryTable(sessionHistory);
-                return;
-            }
-
-            if (backendData.requires_confirmation) {
-                setStage(7, t("pillProcessing"), "CONFIRM", "active");
-                const payload = backendData.confirmation_payload || {};
-                const approved = window.confirm(`${payload.summary || backendData.action || command}`);
-                try {
-                    await fetch(`${BACKEND_URL}/api/confirmations/${encodeURIComponent(backendData.confirmation_id || "")}`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ approved })
-                    });
-                } catch (err) {
-                    setErrorKey("backendError", err.message);
-                }
-                if (!approved) {
-                    const elapsed = Math.round(performance.now() - startedAt);
-                    document.getElementById("metricLatency").textContent = `${elapsed}ms`;
-                    setStage(8, t("pillCancelled"), "", "error");
-                    setStage(9, t("stageInactive"), "", "inactive");
-                    setMicState("idle", "pillCancelled");
-                    renderTranscript(mode, command, backendData, t("pillCancelled"));
-                    await syncHistoryFromBackend();
+            const renderHistoryTable = (items) => {
+                const tbody = document.getElementById("historyTableBody");
+                const countEl = document.getElementById("metricDbCount");
+                if (!tbody) return;
+                if (countEl) countEl.textContent = String(items.length);
+                if (!items.length) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-500 italic">${t("noHistory")}</td></tr>`;
                     return;
                 }
-                const confirmRes = await fetch(`${BACKEND_URL}/api/command`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ command, lang: responseLang, selected_language: responseLang, response_language: responseLang, mode, area: currentArea, coords: currentCoords, context: lastContext, confirm: true, confirmation_id: backendData.confirmation_id })
-                });
-                if (!confirmRes.ok) throw new Error(`HTTP ${confirmRes.status}`);
-                backendData = await confirmRes.json();
-            }
-
-            const finalData = backendData && isSafeHttpUrl(backendData.url) ? backendData : null;
-            if (!finalData) {
-                setStage(8, t("pillError"), "", "error");
-                setMicState("error", "pillError");
-                return;
-            }
-
-            const elapsed = Math.round(performance.now() - startedAt);
-            document.getElementById("metricLatency").textContent = `${finalData.duration_ms ?? elapsed}ms`;
-            setStage(8, t("pillSuccess"), finalData.url, "done");
-
-            lastContext = { platform: finalData.platform || resolved.platform, query: finalData.query || resolved.query, area: currentArea || lastContext.area };
-            renderTranscript(mode, command, finalData, t("pillSuccess"));
-            speakReply(finalData.action || "", responseLang);
-
-            const opened = navigateToUrl(finalData.url, Boolean(sameTabToggle?.checked));
-            if (!opened && !sameTabToggle?.checked) {
-                setErrorKey("errPopup");
-            } else {
-                setErrorKey("noError");
-            }
-            setMicState("success", "pillSuccess");
-            await syncHistoryFromBackend();
-        }
-
-        const stopVoice = () => {
-            manualStopRequested = true;
-            try {
-                recognition?.stop();
-            } catch {}
-        };
-
-        const startVoiceSession = () => {
-            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SR) {
-                setStage(1, t("pillUnsupported"), "", "error");
-                setMicState("error", "pillUnsupported");
-                setErrorKey("errUnsupported");
-                return;
-            }
-
-            if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
-                setErrorKey("errInsecure");
-            }
-
-            manualStopRequested = false;
-            lastHandledResultIndex = -1;
-
-            if (recognition) {
-                recognition.onstart = null;
-                recognition.onresult = null;
-                recognition.onerror = null;
-                recognition.onend = null;
-                try { recognition.abort(); } catch {}
-            }
-
-            recognition = new SR();
-            recognition.continuous = Boolean(continuousToggle?.checked);
-            recognition.interimResults = true;
-            recognition.maxAlternatives = 1;
-            const locale = (LOCALES[currentLang] || LOCALES.en).bcp47;
-            recognition.lang = locale;
-
-            recognition.onstart = () => {
-                isListening = true;
-                voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-accentEmerald animate-ping";
-                setMicState("listening", "pillListening");
-                setStage(1, t("pillListening"), locale, "active");
-                setStage(2, t("pillListening"), locale, "active");
-                startWaveFeedback();
-                applyStaticTranslations();
-            };
-
-            recognition.onresult = (event) => {
-                let interim = "";
-                for (let i = event.resultIndex; i < event.results.length; i++) {
-                    const res = event.results[i];
-                    const txt = (res[0]?.transcript || "").trim();
-                    if (!txt) continue;
-                    if (res.isFinal) {
-                        if (i > lastHandledResultIndex) {
-                            lastHandledResultIndex = i;
-                            setStage(1, t("pillSuccess"), locale, "done");
-                            processPipelineCommand(txt, "VOICE");
+                tbody.innerHTML = "";
+                items.slice(0, 25).forEach((row) => {
+                    const tr = document.createElement("tr");
+                    const timeStr = row.created_at ? new Date(row.created_at).toLocaleTimeString() : "--";
+                    const cells = [timeStr, row.mode || "--", row.raw_command || "--", row.intent || "--", row.status || "--", row.duration_ms != null ? String(row.duration_ms) : "--"];
+                    cells.forEach((val, idx) => {
+                        const td = document.createElement("td");
+                        td.className = idx === 2 ? "py-2 pr-3 max-w-xs truncate" : "py-2 pr-3";
+                        if (idx === 4) {
+                            td.className = val === "EXECUTED" || val === "SUCCESS" ? "py-2 pr-3 text-accentEmerald font-bold" : "py-2 pr-3 text-accentRose font-bold";
                         }
-                    } else {
-                        interim += (interim ? " " : "") + txt;
+                        td.textContent = val;
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+            };
+
+            const syncHistoryFromBackend = async () => {
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/history?limit=25`);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const data = await res.json();
+                    const items = Array.isArray(data.items) ? data.items : [];
+                    sessionHistory = items;
+                    renderHistoryTable(items);
+                } catch (err) {
+                    renderHistoryTable(sessionHistory);
+                    setErrorKey("backendError", `History sync failed (${err.message})`);
+                }
+            };
+
+            const checkHealth = async () => {
+                backendBadgeState = "checking";
+                renderBackendBadge();
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+                try {
+                    const res = await fetch(`${BACKEND_URL}/api/health`, { signal: controller.signal });
+                    clearTimeout(timer);
+                    document.getElementById("metricHttpStatus").textContent = String(res.status);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    backendBadgeState = "online";
+                    renderBackendBadge();
+                    await syncHistoryFromBackend();
+                } catch (err) {
+                    clearTimeout(timer);
+                    document.getElementById("metricHttpStatus").textContent = "ERR";
+                    backendBadgeState = "error";
+                    renderBackendBadge();
+                    setErrorKey("backendError", err.message);
+                }
+            };
+
+            const pickBestVoice = (bcp47) => {
+                if (!("speechSynthesis" in window)) return null;
+                const voices = window.speechSynthesis.getVoices() || [];
+                const exact = voices.find((v) => v.lang && v.lang.toLowerCase() === bcp47.toLowerCase());
+                if (exact) return exact;
+                const prefix = bcp47.split("-")[0].toLowerCase();
+                return voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+            };
+
+            const speakReply = (text, langCode) => {
+                if (!ttsToggle?.checked || !("speechSynthesis" in window) || !text) {
+                    setStage(9, t("stageInactive"), "TTS disabled", "inactive");
+                    return;
+                }
+                const targetLang = LOCALES[langCode] ? langCode : currentLang;
+                const bcp47 = (LOCALES[targetLang] || LOCALES.en).bcp47;
+                setStage(9, t("pillProcessing"), `${bcp47}`, "active");
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = bcp47;
+                const voice = pickBestVoice(bcp47);
+                if (voice) utter.voice = voice;
+                utter.onend = () => setStage(9, t("pillSuccess"), text, "done");
+                utter.onerror = (e) => setStage(9, t("pillError"), e.error || "TTS", "error");
+                window.speechSynthesis.speak(utter);
+            };
+
+            const renderTranscript = (mode, command, data, statusLabel, interimText = "") => {
+                voiceTranscript.textContent = "";
+                const rows = [
+                    { cls: "text-accentCyan", text: `${t("inputLabel")} [${mode}]: ${command}` },
+                    { cls: "text-accentViolet mt-1", text: `${t("intentLabel")}: ${data.intent || "UNKNOWN"} | ${t("statusLabel")}: ${statusLabel}` },
+                    { cls: "text-accentEmerald mt-2", text: `${t("actionLabel")}: ${data.action || ""}` }
+                ];
+                if (interimText) {
+                    rows.push({ cls: "text-slate-400 italic mt-2 text-xs", text: `${t("pillListening")}: ${interimText}` });
+                }
+                rows.forEach(({ cls, text }) => {
+                    const div = document.createElement("div");
+                    div.className = cls;
+                    div.textContent = text;
+                    voiceTranscript.appendChild(div);
+                });
+                if (data.url && isSafeHttpUrl(data.url)) {
+                    const a = document.createElement("a");
+                    a.href = data.url;
+                    a.target = sameTabToggle?.checked ? "_self" : "_blank";
+                    a.rel = "noopener noreferrer";
+                    a.textContent = `${t("openTarget")}: ${data.url}`;
+                    a.className = "block mt-3 text-accentCyan underline text-xs font-mono hover:text-white";
+                    voiceTranscript.appendChild(a);
+                }
+            };
+
+            const navigateToUrl = (url, forceSameTab) => {
+                if (!url || !isSafeHttpUrl(url)) return false;
+                if (forceSameTab) {
+                    window.location.assign(url);
+                    return true;
+                }
+                const win = window.open(url, "_blank", "noopener,noreferrer");
+                return Boolean(win);
+            };
+
+            async function processPipelineCommand(rawCommand, mode = "TEXT") {
+                const command = String(rawCommand || "").trim();
+                if (!command) return;
+
+                const startedAt = performance.now();
+                setMicState("processing", "pillProcessing");
+
+                if (mode !== "VOICE") {
+                    setStage(1, t("pillSuccess"), mode, "done");
+                    setStage(2, t("pillSuccess"), command, "done");
+                } else {
+                    setStage(2, t("pillSuccess"), command, "done");
+                }
+
+                const detectedLang = detectScriptLanguage(command, currentLang);
+                const responseLang = currentLang;
+                const locale = (LOCALES[responseLang] || LOCALES.en).bcp47;
+                setStage(3, t("pillSuccess"), `${detectedLang.toUpperCase()} -> ${responseLang.toUpperCase()}`, "done");
+
+                const { normalized, tokens } = normalizeAndTokenize(command);
+                document.getElementById("diagDetectedLang").textContent = `${detectedLang.toUpperCase()} (${locale})`;
+
+                setStage(4, t("pillProcessing"), normalized, "active");
+                const resolved = resolveClientCommand(command, normalized);
+                if (!resolved || !isSafeHttpUrl(resolved.url)) {
+                    setStage(4, t("pillError"), command, "error");
+                    setMicState("error", "pillError");
+                    return;
+                }
+                setStage(4, t("pillSuccess"), resolved.intent, "done");
+
+                const entitySummary = `${resolved.platform || "-"} | ${resolved.query || "-"} | n=${tokens.length}`;
+                document.getElementById("diagEntities").textContent = entitySummary;
+                setStage(5, t("pillSuccess"), entitySummary, "done");
+
+                const moduleName = `${resolved.platform || "web"}_executor`;
+                document.getElementById("diagModule").textContent = moduleName;
+                setStage(6, t("pillSuccess"), moduleName, "done");
+
+                document.getElementById("diagContext").textContent = `${resolved.platform || "web"} :: ${resolved.query || "open"}`;
+                setStage(7, t("pillProcessing"), "/api/command", "active");
+
+                let backendData = null;
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+                    const res = await fetch(`${BACKEND_URL}/api/command`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            command,
+                            normalized_command: normalized,
+                            detected_lang: detectedLang,
+                            lang: responseLang,
+                            selected_language: responseLang,
+                            recognition_locale: (LOCALES[currentLang] || LOCALES.en).bcp47,
+                            response_language: responseLang,
+                            speech_output_language: locale,
+                            mode,
+                            area: currentArea,
+                            coords: currentCoords,
+                            context: lastContext,
+                            resolved_preview: resolved
+                        }),
+                        signal: controller.signal
+                    });
+                    clearTimeout(timer);
+                    document.getElementById("metricHttpStatus").textContent = String(res.status);
+                    if (!res.ok) {
+                        const errBody = await res.text().catch(() => "");
+                        throw new Error(`HTTP ${res.status} ${errBody.slice(0, 120)}`);
                     }
+                    backendData = await res.json();
+                    backendBadgeState = "online";
+                    renderBackendBadge();
+                    setStage(7, t("pillSuccess"), `HTTP ${res.status}`, "done");
+                } catch (err) {
+                    const elapsed = Math.round(performance.now() - startedAt);
+                    document.getElementById("metricLatency").textContent = `${elapsed}ms`;
+                    setStage(7, t("pillError"), err.message, "error");
+                    setStage(8, t("pillError"), "", "error");
+                    setStage(9, t("stageInactive"), "", "inactive");
+                    setMicState("error", "pillError");
+                    backendBadgeState = "error";
+                    renderBackendBadge();
+                    setErrorKey("backendError", err.message);
+                    renderTranscript(mode, command, { intent: resolved.intent, action: err.message }, t("pillError"));
+                    sessionHistory.unshift({ created_at: new Date().toISOString(), mode, raw_command: command, intent: resolved.intent, status: "FAILED", duration_ms: elapsed });
+                    renderHistoryTable(sessionHistory);
+                    return;
                 }
-                if (interim) {
-                    setStage(2, t("pillListening"), interim, "active");
-                    renderTranscript("VOICE", interim, { intent: "...", action: "" }, t("pillListening"), interim);
-                }
-            };
 
-            recognition.onerror = (event) => {
-                const code = event.error || "unknown";
-                const keyMap = {
-                    "not-allowed": "errNotAllowed",
-                    "audio-capture": "errAudioCapture",
-                    "no-speech": "errNoSpeech",
-                    "network": "errNetwork",
-                    "language-not-supported": "errLanguage"
-                };
-                setStage(1, t("pillError"), code, "error");
-                setMicState("error", "pillError");
-                setErrorKey(keyMap[code] || "backendError", keyMap[code] ? "" : code);
-                if (code === "not-allowed" || code === "audio-capture") {
-                    manualStopRequested = true;
-                }
-            };
-
-            recognition.onend = () => {
-                isListening = false;
-                voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
-                stopWaveFeedback();
-                applyStaticTranslations();
-                if (continuousToggle?.checked && !manualStopRequested) {
-                    lastHandledResultIndex = -1;
+                if (backendData.requires_confirmation) {
+                    setStage(7, t("pillProcessing"), "CONFIRM", "active");
+                    const payload = backendData.confirmation_payload || {};
+                    const approved = window.confirm(`${payload.summary || backendData.action || command}`);
                     try {
-                        recognition.start();
-                    } catch {}
-                } else if (micConsoleFrame.dataset.state === "listening") {
-                    setMicState("idle", "pillIdle");
+                        await fetch(`${BACKEND_URL}/api/confirmations/${encodeURIComponent(backendData.confirmation_id || "")}`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ approved })
+                        });
+                    } catch (err) {
+                        setErrorKey("backendError", err.message);
+                    }
+                    if (!approved) {
+                        const elapsed = Math.round(performance.now() - startedAt);
+                        document.getElementById("metricLatency").textContent = `${elapsed}ms`;
+                        setStage(8, t("pillCancelled"), "", "error");
+                        setStage(9, t("stageInactive"), "", "inactive");
+                        setMicState("idle", "pillCancelled");
+                        renderTranscript(mode, command, backendData, t("pillCancelled"));
+                        await syncHistoryFromBackend();
+                        return;
+                    }
+                    const confirmRes = await fetch(`${BACKEND_URL}/api/command`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ command, lang: responseLang, selected_language: responseLang, response_language: responseLang, mode, area: currentArea, coords: currentCoords, context: lastContext, confirm: true, confirmation_id: backendData.confirmation_id })
+                    });
+                    if (!confirmRes.ok) throw new Error(`HTTP ${confirmRes.status}`);
+                    backendData = await confirmRes.json();
                 }
-            };
 
-            try {
-                recognition.start();
-            } catch (err) {
-                stopWaveFeedback();
-                setStage(1, t("pillError"), err.message, "error");
-                setMicState("error", "pillError");
-                setErrorKey("backendError", err.message);
+                const finalData = backendData && isSafeHttpUrl(backendData.url) ? backendData : null;
+                if (!finalData) {
+                    setStage(8, t("pillError"), "", "error");
+                    setMicState("error", "pillError");
+                    return;
+                }
+
+                const elapsed = Math.round(performance.now() - startedAt);
+                document.getElementById("metricLatency").textContent = `${finalData.duration_ms ?? elapsed}ms`;
+                setStage(8, t("pillSuccess"), finalData.url, "done");
+
+                lastContext = { platform: finalData.platform || resolved.platform, query: finalData.query || resolved.query, area: currentArea || lastContext.area };
+                renderTranscript(mode, command, finalData, t("pillSuccess"));
+                speakReply(finalData.action || "", responseLang);
+
+                const opened = navigateToUrl(finalData.url, Boolean(sameTabToggle?.checked));
+                if (!opened && !sameTabToggle?.checked) {
+                    setErrorKey("errPopup");
+                } else {
+                    setErrorKey("noError");
+                }
+                setMicState("success", "pillSuccess");
+                await syncHistoryFromBackend();
             }
-        };
 
-        const toggleVoice = () => {
-            if (isListening) {
-                stopVoice();
-                return;
-            }
-            startVoiceSession();
-        };
-
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    currentCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
-                    try {
-                        const res = await fetch(`[https://nominatim.openstreetmap.org/reverse?format=json&lat=$](https://nominatim.openstreetmap.org/reverse?format=json&lat=$){currentCoords.lat}&lon=${currentCoords.lon}`);
-                        const data = await res.json();
-                        currentArea = data?.address?.suburb || data?.address?.city || data?.address?.town || data?.address?.county || null;
-                    } catch {}
-                },
-                () => {},
-                { timeout: 4000, maximumAge: 60000 }
-            );
-        }
-
-        langSelect.value = currentLang;
-        langSelect?.addEventListener("change", (e) => {
-            const nextLang = LOCALES[e.target.value] ? e.target.value : "en";
-            currentLang = nextLang;
-            try { localStorage.setItem(STORAGE_LANG_KEY, currentLang); } catch {}
-            const wasListening = isListening;
-            if (wasListening) {
+            const stopVoice = () => {
                 manualStopRequested = true;
-                try { recognition?.stop(); } catch {}
+                try {
+                    recognition?.stop();
+                } catch {}
+            };
+
+            const startVoiceSession = () => {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) {
+                    setStage(1, t("pillUnsupported"), "", "error");
+                    setMicState("error", "pillUnsupported");
+                    setErrorKey("errUnsupported");
+                    return;
+                }
+
+                if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+                    setErrorKey("errInsecure");
+                }
+
+                manualStopRequested = false;
+                lastHandledResultIndex = -1;
+
+                if (recognition) {
+                    recognition.onstart = null;
+                    recognition.onresult = null;
+                    recognition.onerror = null;
+                    recognition.onend = null;
+                    try { recognition.abort(); } catch {}
+                }
+
+                recognition = new SR();
+                recognition.continuous = Boolean(continuousToggle?.checked);
+                recognition.interimResults = true;
+                recognition.maxAlternatives = 1;
+                const locale = (LOCALES[currentLang] || LOCALES.en).bcp47;
+                recognition.lang = locale;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-accentEmerald animate-ping";
+                    setMicState("listening", "pillListening");
+                    setStage(1, t("pillListening"), locale, "active");
+                    setStage(2, t("pillListening"), locale, "active");
+                    startWaveFeedback();
+                    applyStaticTranslations();
+                };
+
+                recognition.onresult = (event) => {
+                    let interim = "";
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const res = event.results[i];
+                        const txt = (res[0]?.transcript || "").trim();
+                        if (!txt) continue;
+                        if (res.isFinal) {
+                            if (i > lastHandledResultIndex) {
+                                lastHandledResultIndex = i;
+                                setStage(1, t("pillSuccess"), locale, "done");
+                                processPipelineCommand(txt, "VOICE");
+                            }
+                        } else {
+                            interim += (interim ? " " : "") + txt;
+                        }
+                    }
+                    if (interim) {
+                        setStage(2, t("pillListening"), interim, "active");
+                        renderTranscript("VOICE", interim, { intent: "...", action: "" }, t("pillListening"), interim);
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    const code = event.error || "unknown";
+                    const keyMap = {
+                        "not-allowed": "errNotAllowed",
+                        "audio-capture": "errAudioCapture",
+                        "no-speech": "errNoSpeech",
+                        "network": "errNetwork",
+                        "language-not-supported": "errLanguage"
+                    };
+                    setStage(1, t("pillError"), code, "error");
+                    setMicState("error", "pillError");
+                    setErrorKey(keyMap[code] || "backendError", keyMap[code] ? "" : code);
+                    if (code === "not-allowed" || code === "audio-capture") {
+                        manualStopRequested = true;
+                    }
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                    stopWaveFeedback();
+                    applyStaticTranslations();
+                    if (continuousToggle?.checked && !manualStopRequested) {
+                        lastHandledResultIndex = -1;
+                        try {
+                            recognition.start();
+                        } catch {}
+                    } else if (micConsoleFrame.dataset.state === "listening") {
+                        setMicState("idle", "pillIdle");
+                    }
+                };
+
+                try {
+                    recognition.start();
+                } catch (err) {
+                    stopWaveFeedback();
+                    setStage(1, t("pillError"), err.message, "error");
+                    setMicState("error", "pillError");
+                    setErrorKey("backendError", err.message);
+                }
+            };
+
+            const toggleVoice = () => {
+                if (isListening) {
+                    stopVoice();
+                    return;
+                }
+                startVoiceSession();
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    async (pos) => {
+                        currentCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+                        try {
+                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${currentCoords.lat}&lon=${currentCoords.lon}`);
+                            const data = await res.json();
+                            currentArea = data?.address?.suburb || data?.address?.city || data?.address?.town || data?.address?.county || null;
+                        } catch {}
+                    },
+                    () => {},
+                    { timeout: 4000, maximumAge: 60000 }
+                );
             }
+
+            langSelect.value = currentLang;
+            langSelect?.addEventListener("change", (e) => {
+                const nextLang = LOCALES[e.target.value] ? e.target.value : "en";
+                currentLang = nextLang;
+                try { localStorage.setItem(STORAGE_LANG_KEY, currentLang); } catch {}
+                const wasListening = isListening;
+                if (wasListening) {
+                    manualStopRequested = true;
+                    try { recognition?.stop(); } catch {}
+                }
+                applyStaticTranslations();
+                renderHistoryTable(sessionHistory);
+                if (wasListening) {
+                    setTimeout(() => startVoiceSession(), 120);
+                }
+            });
+
+            document.getElementById("btnResetStages")?.addEventListener("click", resetStages);
+            document.getElementById("btnRefreshHistory")?.addEventListener("click", syncHistoryFromBackend);
+
+            document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const input = document.getElementById("textCommandInput");
+                const cmd = input.value.trim();
+                if (!cmd) return;
+                processPipelineCommand(cmd, "TEXT");
+                input.value = "";
+            });
+
+            btnVoiceTrigger?.addEventListener("click", toggleVoice);
+            btnVoiceCaption?.addEventListener("click", toggleVoice);
+
+            window.addEventListener("pagehide", () => {
+                stopVoice();
+                stopWaveFeedback();
+                if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            });
+
+            buildStageCards();
+            buildWaveBars("waveLeft", "bg-accentCyan");
+            buildWaveBars("waveRight", "bg-accentViolet");
             applyStaticTranslations();
-            renderHistoryTable(sessionHistory);
-            if (wasListening) {
-                setTimeout(() => startVoiceSession(), 120);
-            }
+            checkHealth();
         });
-
-        document.getElementById("btnResetStages")?.addEventListener("click", resetStages);
-        document.getElementById("btnRefreshHistory")?.addEventListener("click", syncHistoryFromBackend);
-
-        document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const input = document.getElementById("textCommandInput");
-            const cmd = input.value.trim();
-            if (!cmd) return;
-            processPipelineCommand(cmd, "TEXT");
-            input.value = "";
-        });
-
-        btnVoiceTrigger?.addEventListener("click", toggleVoice);
-        btnVoiceCaption?.addEventListener("click", toggleVoice);
-
-        window.addEventListener("pagehide", () => {
-            stopVoice();
-            stopWaveFeedback();
-            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-        });
-
-        buildStageCards();
-        buildWaveBars("waveLeft", "bg-accentCyan");
-        buildWaveBars("waveRight", "bg-accentViolet");
-        applyStaticTranslations();
-        checkHealth();
-    });
-</script>
+    </script>
 </body>
 </html>
