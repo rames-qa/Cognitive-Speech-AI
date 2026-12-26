@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cognitive Speech AI — End-to-End Architecture Matrix</title>
+    <title>Cognitive Speech AI — Real-Time Voice Console</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -48,29 +48,32 @@
             box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.04);
         }
         .mic-frame {
-            position: relative;
-            border-radius: 1.5rem;
-            background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.14), rgba(7, 11, 20, 0.92) 72%);
-            border: 1.5px solid rgba(34, 211, 238, 0.48);
-            box-shadow: 0 0 28px rgba(34, 211, 238, 0.16), inset 0 0 24px rgba(167, 139, 250, 0.08);
+            border-radius: 1.25rem;
+            background: radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.12), rgba(7, 11, 20, 0.94) 75%);
+            border: 1px solid rgba(34, 211, 238, 0.35);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
-        .mic-frame.is-listening {
+        .mic-frame[data-state="listening"] {
             border-color: rgba(52, 211, 153, 0.85);
-            box-shadow: 0 0 36px rgba(52, 211, 153, 0.28), inset 0 0 28px rgba(34, 211, 238, 0.14);
+            box-shadow: 0 0 24px rgba(52, 211, 153, 0.22);
         }
-        .mic-ring {
-            box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.14), 0 0 26px rgba(34, 211, 238, 0.42);
+        .mic-frame[data-state="processing"] {
+            border-color: rgba(251, 191, 36, 0.85);
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.2);
         }
-        .mic-frame.is-listening .mic-ring {
-            border-color: #34d399;
-            box-shadow: 0 0 0 8px rgba(52, 211, 153, 0.22), 0 0 34px rgba(52, 211, 153, 0.6);
+        .mic-frame[data-state="success"] {
+            border-color: rgba(34, 211, 238, 0.75);
+        }
+        .mic-frame[data-state="error"] {
+            border-color: rgba(251, 113, 133, 0.85);
+            box-shadow: 0 0 24px rgba(251, 113, 133, 0.22);
         }
         .wave-bar {
-            width: 4px;
-            min-height: 6px;
-            height: 8px;
+            width: 3px;
+            min-height: 4px;
+            height: 6px;
             border-radius: 999px;
-            transition: height 0.08s ease-out, opacity 0.2s ease;
+            transition: height 0.07s ease-out, opacity 0.2s ease;
         }
         ::-webkit-scrollbar { width: 7px; }
         ::-webkit-scrollbar-track { background: #070b14; }
@@ -112,65 +115,71 @@
         </div>
     </nav>
 
-    <section id="console" class="max-w-5xl mx-auto w-full px-6 pt-12 pb-8 text-center">
-        <h1 id="heroTitle" class="text-3xl md:text-5xl font-extrabold mb-3 tracking-tight text-white">Cognitive Speech AI</h1>
-        <p id="heroDesc" class="text-slate-400 max-w-2xl mx-auto text-sm md:text-base mb-8">
-            Event-driven speech and text command pipeline backed by Flask and PostgreSQL.
+    <section id="console" class="max-w-5xl mx-auto w-full px-6 pt-10 pb-6 text-center">
+        <h1 id="heroTitle" class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight text-white">Cognitive Speech AI</h1>
+        <p id="heroDesc" class="text-slate-400 max-w-2xl mx-auto text-sm mb-6">
+            Real-time speech capture, intent resolution, and backend execution backed by Flask and PostgreSQL.
         </p>
 
-        <div class="panel-card rounded-3xl p-6 md:p-7 mb-6 text-left">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-5 border-b border-lineSoft/80 pb-4">
-                <div class="flex items-center gap-3 font-semibold text-sm">
-                    <span id="voiceStatusDot" class="w-3 h-3 rounded-full bg-slate-500 transition-all duration-300"></span>
+        <div class="panel-card rounded-3xl p-5 md:p-6 mb-6 text-left">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 border-b border-lineSoft/80 pb-3">
+                <div class="flex items-center gap-2.5 font-semibold text-sm">
+                    <span id="voiceStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-500 transition-all duration-200"></span>
                     <span id="voiceStatusText" class="text-slate-100">Microphone Idle</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-3">
-                    <label class="flex items-center gap-2 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-3 py-1.5 rounded-lg border border-lineSoft">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
+                        <input id="continuousToggle" type="checkbox" class="accent-cyan-400 rounded">
+                        <span>Continuous</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
+                        <input id="ttsToggle" type="checkbox" checked class="accent-cyan-400 rounded">
+                        <span>Voice reply</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer select-none bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
                         <input id="sameTabToggle" type="checkbox" class="accent-cyan-400 rounded">
                         <span>Same tab</span>
                     </label>
-                    <div class="flex items-center gap-2 bg-surfaceBase/80 px-3 py-1.5 rounded-lg border border-lineSoft">
+                    <div class="flex items-center gap-1.5 bg-surfaceBase/80 px-2.5 py-1 rounded-lg border border-lineSoft">
                         <span class="text-[11px] text-slate-400 font-mono">Backend:</span>
                         <span id="backendBadge" class="text-[11px] font-mono font-bold text-accentAmber">CHECKING...</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Updated Mic & Command Console -->
-            <div id="micConsoleFrame" class="mic-frame p-5 sm:p-6 mb-5">
-                <div class="flex items-center justify-center gap-2.5 text-white font-semibold text-base sm:text-lg mb-4">
-                    <svg class="w-5 h-5 text-accentCyan shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 0 0 10 0Z"/>
-                    </svg>
-                    <span id="consolePromptTitle">Speak or Type Your Command...</span>
+            <!-- Compact Microphone Control -->
+            <div id="micConsoleFrame" data-state="idle" class="mic-frame p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <button
+                            id="btnVoiceTrigger"
+                            type="button"
+                            aria-pressed="false"
+                            aria-label="Toggle microphone recognition"
+                            class="w-14 h-14 rounded-full border-2 border-accentCyan bg-surfaceBase/95 hover:bg-surfaceElevated active:scale-95 transition-all flex items-center justify-center cursor-pointer shrink-0"
+                        >
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 0 0 10 0Z"/>
+                            </svg>
+                        </button>
+                        <div>
+                            <div id="consolePromptTitle" class="text-sm font-semibold text-white">Speak or Type Your Command...</div>
+                            <button id="btnVoiceCaption" type="button" class="text-xs font-mono text-accentCyan hover:underline cursor-pointer">
+                                <span id="voiceText">Click to Activate Voice Assistant</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <div id="waveLeft" class="flex items-center justify-end gap-[2px] h-9 w-20 overflow-hidden" aria-hidden="true"></div>
+                        <span id="micStatePill" class="text-[10px] font-mono font-bold uppercase px-2.5 py-1 rounded-full bg-surfaceBase border border-lineSoft text-slate-300">IDLE</span>
+                        <div id="waveRight" class="flex items-center justify-start gap-[2px] h-9 w-20 overflow-hidden" aria-hidden="true"></div>
+                    </div>
                 </div>
 
-                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 sm:gap-5 my-2">
-                    <div id="waveLeft" class="flex items-center justify-end gap-[3px] h-16 overflow-hidden" aria-hidden="true"></div>
-
-                    <button
-                        id="btnVoiceTrigger"
-                        type="button"
-                        aria-pressed="false"
-                        class="mic-ring w-20 h-20 sm:w-24 sm:h-24 rounded-full border-[3px] border-accentCyan bg-surfaceBase/95 hover:bg-surfaceElevated active:scale-95 transition-all flex flex-col items-center justify-center cursor-pointer shrink-0"
-                    >
-                        <svg class="w-8 h-8 sm:w-9 sm:h-9 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a1 1 0 1 1 2 0 7 7 0 0 1-6 6.92V21h2a1 1 0 1 1 0 2H9a1 1 0 1 1 0-2h2v-2.08A7 7 0 0 1 5 12a1 1 0 1 1 2 0 5 5 0 0 0 10 0Z"/>
-                        </svg>
-                    </button>
-
-                    <div id="waveRight" class="flex items-center justify-start gap-[3px] h-16 overflow-hidden" aria-hidden="true"></div>
-                </div>
-
-                <div class="text-center mt-3">
-                    <button id="btnVoiceCaption" type="button" class="text-sm sm:text-base font-medium text-slate-200 hover:text-accentCyan transition-colors cursor-pointer">
-                        <span id="voiceText">Click to Activate Voice Assistant</span>
-                    </button>
-                </div>
-
-                <div id="voiceTranscript" class="mt-4 bg-surfaceBase/90 p-4 rounded-2xl font-mono text-sm min-h-[112px] max-h-56 overflow-y-auto text-slate-200 border border-lineSoft">
+                <div id="voiceTranscript" class="mt-3 bg-surfaceBase/90 p-3.5 rounded-xl font-mono text-xs sm:text-sm min-h-[96px] max-h-52 overflow-y-auto text-slate-200 border border-lineSoft">
                     <span id="transcriptPlaceholder" class="text-slate-500 italic">
-                        Press the microphone for push-to-talk speech recognition or submit a command below.
+                        Press the microphone for live speech recognition or submit a command below.
                     </span>
                 </div>
             </div>
@@ -179,13 +188,13 @@
                 <input
                     type="text"
                     id="textCommandInput"
-                    placeholder="Enter command (e.g., 'Open Gmail', 'Search YouTube for songs', 'Nearby hospitals')..."
-                    class="flex-1 bg-surfaceBase border border-lineSoft rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accentCyan focus:ring-2 focus:ring-cyan-400/20 transition-all font-mono"
+                    placeholder="Enter command (e.g., 'Open Gmail', 'Open YouTube and search for A. R. Rahman songs')..."
+                    class="flex-1 bg-surfaceBase border border-lineSoft rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-accentCyan focus:ring-2 focus:ring-cyan-400/20 transition-all font-mono"
                 >
                 <button
                     type="submit"
                     id="btnTextSubmit"
-                    class="px-6 py-3 rounded-xl bg-surfaceElevated hover:bg-slate-800 text-slate-100 font-semibold text-sm border border-lineSoft transition-all cursor-pointer"
+                    class="px-5 py-2.5 rounded-xl bg-surfaceElevated hover:bg-slate-800 text-slate-100 font-semibold text-sm border border-lineSoft transition-all cursor-pointer"
                 >
                     Submit Text
                 </button>
@@ -193,53 +202,16 @@
         </div>
     </section>
 
-    <section id="pipeline" class="max-w-7xl mx-auto w-full px-6 py-8">
-        <h2 class="text-xl md:text-2xl font-bold text-center mb-6 text-white tracking-tight">Live Pipeline Execution</h2>
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-mono font-bold text-accentCyan bg-cyan-400/10 px-2.5 py-0.5 rounded-full border border-cyan-400/25 uppercase">Stage 01</span>
-                    <h4 class="text-sm font-bold mt-2.5 text-white">Multi-Modal Input</h4>
-                    <p class="text-xs text-slate-400 mt-1">10-language speech &amp; text capture.</p>
-                </div>
-                <div id="pipeStage1" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
-            </div>
-            <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-mono font-bold text-accentViolet bg-violet-400/10 px-2.5 py-0.5 rounded-full border border-violet-400/25 uppercase">Stage 02</span>
-                    <h4 class="text-sm font-bold mt-2.5 text-white">Speech Engine</h4>
-                    <p class="text-xs text-slate-400 mt-1">STT, normalization, language &amp; tokens.</p>
-                </div>
-                <div id="pipeStage2" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
-            </div>
-            <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-mono font-bold text-accentAmber bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/25 uppercase">Stage 03</span>
-                    <h4 class="text-sm font-bold mt-2.5 text-white">Intent Resolver</h4>
-                    <p class="text-xs text-slate-400 mt-1">Context-aware platform, query &amp; area.</p>
-                </div>
-                <div id="pipeStage3" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
-            </div>
-            <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-mono font-bold text-accentEmerald bg-emerald-400/10 px-2.5 py-0.5 rounded-full border border-emerald-400/25 uppercase">Stage 04</span>
-                    <h4 class="text-sm font-bold mt-2.5 text-white">Backend Engine</h4>
-                    <p class="text-xs text-slate-400 mt-1">Flask API, PostgreSQL &amp; confirmations.</p>
-                </div>
-                <div id="pipeStage4" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
-            </div>
-            <div class="panel-card p-4 rounded-2xl text-center flex flex-col justify-between">
-                <div>
-                    <span class="text-[10px] font-mono font-bold text-accentRose bg-rose-400/10 px-2.5 py-0.5 rounded-full border border-rose-400/25 uppercase">Stage 05</span>
-                    <h4 class="text-sm font-bold mt-2.5 text-white">Response &amp; Audit</h4>
-                    <p class="text-xs text-slate-400 mt-1">Navigation, TTS &amp; real execution log.</p>
-                </div>
-                <div id="pipeStage5" class="mt-3 text-[11px] font-mono text-slate-500 border-t border-lineSoft/70 pt-2">IDLE</div>
-            </div>
+    <!-- Dynamic 9-Stage Voice Console -->
+    <section id="pipeline" class="max-w-7xl mx-auto w-full px-6 py-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg md:text-xl font-bold text-white tracking-tight">Dynamic Voice Console (Stages 01–09)</h2>
+            <button id="btnResetStages" type="button" class="text-xs font-mono text-slate-400 hover:text-white cursor-pointer">Reset Stages</button>
         </div>
+        <div id="stageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
 
-    <section id="telemetry" class="max-w-7xl mx-auto w-full px-6 pb-16">
+    <section id="telemetry" class="max-w-7xl mx-auto w-full px-6 pb-14">
         <div class="panel-card rounded-3xl p-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-lineSoft/80 pb-4 mb-5">
                 <div>
@@ -254,16 +226,20 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5 text-xs font-mono">
-                <div class="bg-surfaceBase p-3.5 rounded-2xl border border-lineSoft">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
                     <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
                     <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
                 </div>
-                <div class="bg-surfaceBase p-3.5 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Normalized / Tokens</div>
-                    <div id="diagTokens" class="text-white font-bold mt-1 truncate">--</div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
+                    <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
                 </div>
-                <div class="bg-surfaceBase p-3.5 rounded-2xl border border-lineSoft">
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                    <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
+                    <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
+                </div>
+                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
                     <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
                     <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
                 </div>
@@ -294,10 +270,22 @@
     </footer>
 
     <script>
-       document.addEventListener("DOMContentLoaded", () => {
-      const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
-      const REQUEST_TIMEOUT_MS = 60000;
-           
+        document.addEventListener("DOMContentLoaded", () => {
+            const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
+            const REQUEST_TIMEOUT_MS = 60000;
+
+            const STAGES = [
+                { id: 1, code: "Stage 01", name: "Live Audio Capture" },
+                { id: 2, code: "Stage 02", name: "Speech-to-Text Engine" },
+                { id: 3, code: "Stage 03", name: "Language Detection" },
+                { id: 4, code: "Stage 04", name: "Intent Recognition" },
+                { id: 5, code: "Stage 05", name: "Entity & Keyword Extraction" },
+                { id: 6, code: "Stage 06", name: "Dynamic Module Selection" },
+                { id: 7, code: "Stage 07", name: "Backend / API Execution" },
+                { id: 8, code: "Stage 08", name: "Result Retrieval" },
+                { id: 9, code: "Stage 09", name: "AI Voice Response" }
+            ];
+
             const LANG_CONFIG = {
                 en: { bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
                 ta: { bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
@@ -311,17 +299,118 @@
                 pa: { bcp47: "pa-IN", voiceIdle: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤਿਆਰ", voiceActive: "ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ...", prompt: "ਆਪਣੀ ਕਮਾਂਡ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ...", btnStart: "ਵੌਇਸ ਅਸਿਸਟੈਂਟ ਚਾਲੂ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ", btnStop: "ਰੋਕਣ ਲਈ ਕਲਿੱਕ ਕਰੋ" }
             };
 
-            const PLATFORMS = [
-                { name: "amazon", aliases: ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್", "అమెజాన్", "ആമസോൺ", "আমাজন", "એમેઝોન", "ਐਮਾਜ਼ਾਨ", "ଆମାଜନ", "অ্যামাজন"], base: "https://www.amazon.in/", search: "/s?k=" },
-                { name: "flipkart", aliases: ["flipkart shopping", "பிளிப்கார்ட்", "फ्लिपकार्ट", "ಫ್ಲಿಪ್‌ಕಾರ್ಟ್", "ఫ్లిప్‌కార్ట్"], base: "https://www.flipkart.com/", search: "/search?q=" },
-                { name: "gmail", aliases: ["google mail", "email", "mail", "inbox", "ஜிமெயில்", "जीमेल", "ಜಿಮೇಲ್", "ఇమెయిల్", "ഇമെയിൽ", "ઈમેઈલ", "ইমেইল"], base: "https://mail.google.com/mail/u/0/", search: "#search/" },
-                { name: "youtube", aliases: ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್", "యూట్యూబ్", "യൂട്യൂബ്", "યુટ્યુબ", "ইউটিউব"], base: "https://www.youtube.com/", search: "/results?search_query=" },
-                { name: "google maps", aliases: ["maps", "navigation", "directions", "வரைபடம்", "नक्शा", "ನಕ್ಷೆ"], base: "https://www.google.com/maps", search: "/search/" },
-                { name: "google", aliases: ["google search", "web search", "கூகுள்", "गूगल", "ಗೂಗಲ್"], base: "https://www.google.com/", search: "/search?q=" },
-                { name: "github", aliases: ["கிட்ஹப்", "गिटहब"], base: "https://github.com/", search: "/search?q=" },
-                { name: "whatsapp", aliases: ["whatsapp web", "message", "chat"], base: "https://web.whatsapp.com/", search: "" }
-            ];
-
+    constPLATFORMS = [
+    {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "https://www.amazon.in/", "search": "/s?k="},
+    {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "https://www.flipkart.com/", "search": "/search?q="},
+    {"name": "myntra", "aliases": ["fashion", "clothes", "clothing"], "base": "https://www.myntra.com/", "search": "/"},
+    {"name": "meesho", "aliases": [], "base": "https://www.meesho.com/", "search": "/search?q="},
+    {"name": "ajio", "aliases": ["fashion shopping"], "base": "https://www.ajio.com/", "search": "/search/?text="},
+    {"name": "nykaa", "aliases": ["beauty", "cosmetics"], "base": "https://www.nykaa.com/", "search": "/search/result/?q="},
+    {"name": "ebay", "aliases": [], "base": "https://www.ebay.com/", "search": "/sch/i.html?_nkw="},
+    {"name": "walmart", "aliases": [], "base": "https://www.walmart.com/", "search": "/search?q="},
+    {"name": "aliexpress", "aliases": [], "base": "https://www.aliexpress.com/", "search": "/w/wholesale-"},
+    {"name": "etsy", "aliases": [], "base": "https://www.etsy.com/", "search": "/search?q="},
+    {"name": "play store", "aliases": ["google play store", "google play", "playstore"], "base": "https://play.google.com/store", "search": "/search?q="},
+    {"name": "zomato", "aliases": ["food", "restaurants", "biryani"], "base": "https://www.zomato.com/", "search": "/india?q="},
+    {"name": "swiggy", "aliases": [], "base": "https://www.swiggy.com/", "search": "/search?query="},
+    {"name": "blinkit", "aliases": ["instant grocery", "grocery delivery"], "base": "https://blinkit.com/", "search": "/s/?q="},
+    {"name": "zepto", "aliases": [], "base": "https://www.zeptonow.com/", "search": "/search?query="},
+    {"name": "bigbasket", "aliases": [], "base": "https://www.bigbasket.com/", "search": "/ps/?q="},
+    {"name": "ubereats", "aliases": [], "base": "https://www.ubereats.com/", "search": "/search?q="},
+    {"name": "doordash", "aliases": [], "base": "https://www.doordash.com/", "search": "/search/store/"},
+    {"name": "gmail", "aliases": ["google mail", "email", "mail", "inbox"], "base": "https://mail.google.com/mail/u/0/", "search": "#search/"},
+    {"name": "outlook", "aliases": ["microsoft mail"], "base": "https://outlook.live.com/", "search": "/mail/0/search/"},
+    {"name": "yahoo_mail", "aliases": ["yahoo mail"], "base": "https://mail.yahoo.com/", "search": "/d/search/keyword="},
+    {"name": "facebook", "aliases": ["fb", "முகநூல்", "फेसबुक", "ಫೇಸ್‌ಬುಕ್"], "base": "https://www.facebook.com/", "search": "/search/top/?q="},
+    {"name": "instagram", "aliases": ["insta"], "base": "https://www.instagram.com/", "search": "/explore/search/keyword/?q="},
+    {"name": "whatsapp", "aliases": ["whatsapp web", "message", "chat"], "base": "https://web.whatsapp.com/", "search": ""},
+    {"name": "telegram", "aliases": [], "base": "https://web.telegram.org/", "search": ""},
+    {"name": "messenger", "aliases": [], "base": "https://www.messenger.com/", "search": ""},
+    {"name": "x", "aliases": ["twitter"], "base": "https://x.com/", "search": "/search?q="},
+    {"name": "threads", "aliases": [], "base": "https://www.threads.com/", "search": "/search?q="},
+    {"name": "pinterest", "aliases": [], "base": "https://www.pinterest.com/", "search": "/search/pins/?q="},
+    {"name": "snapchat", "aliases": [], "base": "https://www.snapchat.com/", "search": ""},
+    {"name": "youtube", "aliases": ["videos", "video", "music", "songs", "யூடியூப்", "यूट्यूब", "ಯೂಟ್ಯೂಬ್"], "base": "https://www.youtube.com/", "search": "/results?search_query="},
+    {"name": "youtube tv", "aliases": ["youtube television", "youtube live tv"], "base": "https://tv.youtube.com/", "search": ""},
+    {"name": "spotify", "aliases": [], "base": "https://open.spotify.com/", "search": "/search/"},
+    {"name": "netflix", "aliases": [], "base": "https://www.netflix.com/", "search": "/search?q="},
+    {"name": "prime_video", "aliases": ["prime video"], "base": "https://www.primevideo.com/", "search": "/search/ref=atv_nb_sr?phrase="},
+    {"name": "hotstar", "aliases": ["jiohotstar"], "base": "https://www.hotstar.com/", "search": "/in/search?q="},
+    {"name": "apple_music", "aliases": ["apple music"], "base": "https://music.apple.com/", "search": "/search?term="},
+    {"name": "soundcloud", "aliases": [], "base": "https://soundcloud.com/", "search": "/search?q="},
+    {"name": "twitch", "aliases": [], "base": "https://www.twitch.tv/", "search": "/search?term="},
+    {"name": "google", "aliases": ["google search", "web search"], "base": "https://www.google.com/", "search": "/search?q="},
+    {"name": "bing", "aliases": [], "base": "https://www.bing.com/", "search": "/search?q="},
+    {"name": "duckduckgo", "aliases": [], "base": "https://duckduckgo.com/", "search": "/?q="},
+    {"name": "news", "aliases": ["google news", "world news", "global news", "breaking news", "latest news", "current affairs"], "base": "https://news.google.com/", "search": "/search?q="},
+    {"name": "wikipedia", "aliases": ["wiki"], "base": "https://en.wikipedia.org/", "search": "/wiki/Special:Search?search="},
+    {"name": "reddit", "aliases": [], "base": "https://www.reddit.com/", "search": "/search/?q="},
+    {"name": "quora", "aliases": [], "base": "https://www.quora.com/", "search": "/search?q="},
+    {"name": "github", "aliases": [], "base": "https://github.com/", "search": "/search?q="},
+    {"name": "stackoverflow", "aliases": ["stack overflow"], "base": "https://stackoverflow.com/", "search": "/search?q="},
+    {"name": "gitlab", "aliases": [], "base": "https://gitlab.com/", "search": "/search?search="},
+    {"name": "bitbucket", "aliases": [], "base": "https://bitbucket.org/", "search": "/repo/all?name="},
+    {"name": "huggingface", "aliases": [], "base": "https://huggingface.co/", "search": "/search/full-text?q="},
+    {"name": "kaggle", "aliases": [], "base": "https://www.kaggle.com/", "search": "/search?q="},
+    {"name": "openai", "aliases": ["chatgpt", "ai assistant"], "base": "https://platform.openai.com/", "search": ""},
+    {"name": "claude", "aliases": [], "base": "https://claude.ai/", "search": ""},
+    {"name": "gemini", "aliases": [], "base": "https://gemini.google.com/", "search": ""},
+    {"name": "linkedin", "aliases": [], "base": "https://www.linkedin.com/", "search": "/search/results/all/?keywords="},
+    {"name": "microsoft_teams", "aliases": ["microsoft teams", "teams"], "base": "https://teams.microsoft.com/", "search": ""},
+    {"name": "slack", "aliases": [], "base": "https://slack.com/", "search": ""},
+    {"name": "notion", "aliases": [], "base": "https://www.notion.so/", "search": ""},
+    {"name": "trello", "aliases": [], "base": "https://trello.com/", "search": "/search?q="},
+    {"name": "asana", "aliases": [], "base": "https://app.asana.com/", "search": ""},
+    {"name": "google maps", "aliases": ["maps", "navigation"], "base": "https://www.google.com/maps", "search": "/search/"},
+    {"name": "google drive", "aliases": ["drive"], "base": "https://drive.google.com/drive/u/0/", "search": "/drive/search?q="},
+    {"name": "google calendar", "aliases": ["calendar", "schedule"], "base": "https://calendar.google.com/calendar/u/0/r", "search": "/calendar/u/0/r/search?q="},
+    {"name": "google meet", "aliases": ["meet"], "base": "https://meet.google.com/", "search": ""},
+    {"name": "google photos", "aliases": ["photos"], "base": "https://photos.google.com/", "search": ""},
+    {"name": "google docs", "aliases": ["docs"], "base": "https://docs.google.com/document/u/0/", "search": ""},
+    {"name": "google sheets", "aliases": ["sheets"], "base": "https://sheets.google.com/", "search": ""},
+    {"name": "dropbox", "aliases": [], "base": "https://www.dropbox.com/", "search": "/home"},
+    {"name": "redbus", "aliases": ["bus", "bus booking"], "base": "https://www.redbus.in/", "search": ""},
+    {"name": "irctc", "aliases": ["train", "railway"], "base": "https://www.irctc.co.in/", "search": "/nget/train-search"},
+    {"name": "makemytrip", "aliases": ["flight booking", "hotel booking"], "base": "https://www.makemytrip.com/", "search": ""},
+    {"name": "goibibo", "aliases": [], "base": "https://www.goibibo.com/", "search": ""},
+    {"name": "booking", "aliases": ["booking.com"], "base": "https://www.booking.com/", "search": "/searchresults.html?ss="},
+    {"name": "airbnb", "aliases": [], "base": "https://www.airbnb.com/", "search": "/s/"},
+    {"name": "rapido", "aliases": ["bike taxi", "auto ride", "rapido bike", "ராபிடோ", "रैपिडो", "ರಾಪಿಡೊ"], "base": "https://www.rapido.bike/", "search": ""},
+    {"name": "uber", "aliases": ["cab", "taxi"], "base": "https://www.uber.com/", "search": ""},
+    {"name": "ola", "aliases": [], "base": "https://www.olacabs.com/", "search": ""},
+    {"name": "skyscanner", "aliases": [], "base": "https://www.skyscanner.co.in/", "search": "/transport/flights/"},
+    {"name": "tripadvisor", "aliases": [], "base": "https://www.tripadvisor.com/", "search": "/Search?q="},
+    {"name": "sbi", "aliases": ["state bank of india"], "base": "https://www.onlinesbi.sbi/", "search": ""},
+    {"name": "hdfc", "aliases": [], "base": "https://www.hdfcbank.com/", "search": ""},
+    {"name": "icici", "aliases": [], "base": "https://www.icicibank.com/", "search": ""},
+    {"name": "axis", "aliases": [], "base": "https://www.axisbank.com/", "search": ""},
+    {"name": "phonepe", "aliases": [], "base": "https://www.phonepe.com/", "search": ""},
+    {"name": "paytm", "aliases": [], "base": "https://paytm.com/", "search": ""},
+    {"name": "razorpay", "aliases": [], "base": "https://razorpay.com/", "search": ""},
+    {"name": "practo", "aliases": ["doctor", "hospital"], "base": "https://www.practo.com/", "search": "/search"},
+    {"name": "apollo", "aliases": ["apollo healthcare"], "base": "https://www.apollo247.com/", "search": ""},
+    {"name": "tata_1mg", "aliases": ["tata 1mg", "medicine", "pharmacy"], "base": "https://www.1mg.com/", "search": "/search/all?name="},
+    {"name": "pharmeasy", "aliases": [], "base": "https://pharmeasy.in/", "search": "/search/all?name="},
+    {"name": "netmeds", "aliases": [], "base": "https://www.netmeds.com/", "search": "/catalogsearch/result?q="},
+    {"name": "webmd", "aliases": [], "base": "https://www.webmd.com/", "search": "/search/search_results/default.aspx?query="},
+    {"name": "coursera", "aliases": [], "base": "https://www.coursera.org/", "search": "/search?query="},
+    {"name": "udemy", "aliases": [], "base": "https://www.udemy.com/", "search": "/courses/search/?q="},
+    {"name": "edx", "aliases": [], "base": "https://www.edx.org/", "search": "/search?q="},
+    {"name": "w3schools", "aliases": [], "base": "https://www.w3schools.com/", "search": ""},
+    {"name": "geeksforgeeks", "aliases": [], "base": "https://www.geeksforgeeks.org/", "search": "/?s="},
+    {"name": "weather", "aliases": ["forecast", "temperature"], "base": "https://weather.com/", "search": "/weather/today/l/"},
+    {"name": "timeanddate", "aliases": ["world time", "timezone"], "base": "https://www.timeanddate.com/", "search": "/worldclock/"},
+    {"name": "uidai", "aliases": ["id verification"], "base": "https://uidai.gov.in/", "search": ""},
+    {"name": "digilocker", "aliases": [], "base": "https://www.digilocker.gov.in/", "search": ""},
+    {"name": "incometax", "aliases": ["income tax", "itr"], "base": "https://www.incometax.gov.in/", "search": "/iec/foportal/"},
+    {"name": "passport", "aliases": ["passport seva"], "base": "https://www.passportindia.gov.in/", "search": ""},
+    {"name": "parivahan", "aliases": ["driving licence", "vehicle registration"], "base": "https://parivahan.gov.in/", "search": ""},
+    {"name": "google_home", "aliases": ["google home", "smart home"], "base": "https://home.google.com/", "search": ""},
+    {"name": "home_assistant", "aliases": ["home assistant"], "base": "https://www.home-assistant.io/", "search": ""},
+    {"name": "aws", "aliases": ["amazon cloud"], "base": "https://aws.amazon.com/", "search": "/search/"},
+    {"name": "azure", "aliases": [], "base": "https://azure.microsoft.com/", "search": ""},
+    {"name": "google_cloud", "aliases": ["google cloud"], "base": "https://cloud.google.com/", "search": ""},
+];
             const NEARBY_MAP = [
                 { keys: ["school", "schools", "பள்ளி", "स्कूल", "ಶಾಲೆ", "పాఠశాల", "സ്കൂൾ", "શાળા", "স্কুল"], q: "schools" },
                 { keys: ["college", "colleges", "university", "கல்லூரி", "कॉलेज", "ಕಾಲೇಜು", "కళాశాల", "കോളേജ്", "કોલેજ"], q: "colleges" },
@@ -333,124 +422,122 @@
 
             let currentLang = "en";
             let isListening = false;
-            let backendOnline = false;
+            let manualStopRequested = false;
+            let recognition = null;
             let lastContext = { platform: null, query: null, area: null };
             let currentArea = null;
             let currentCoords = null;
             let sessionHistory = [];
-
-            let audioCtx = null;
-            let analyser = null;
-            let micStream = null;
-            let waveRafId = null;
+            let waveTimer = null;
 
             const langSelect = document.getElementById("langSelect");
             const backendBadge = document.getElementById("backendBadge");
             const sameTabToggle = document.getElementById("sameTabToggle");
+            const continuousToggle = document.getElementById("continuousToggle");
+            const ttsToggle = document.getElementById("ttsToggle");
             const voiceTranscript = document.getElementById("voiceTranscript");
             const voiceStatusText = document.getElementById("voiceStatusText");
             const voiceStatusDot = document.getElementById("voiceStatusDot");
             const micConsoleFrame = document.getElementById("micConsoleFrame");
+            const micStatePill = document.getElementById("micStatePill");
             const btnVoiceTrigger = document.getElementById("btnVoiceTrigger");
             const btnVoiceCaption = document.getElementById("btnVoiceCaption");
             const voiceText = document.getElementById("voiceText");
             const consolePromptTitle = document.getElementById("consolePromptTitle");
-            const pipeStages = [1, 2, 3, 4, 5].map((n) => document.getElementById(`pipeStage${n}`));
+            const stageGrid = document.getElementById("stageGrid");
 
-            const buildWaveBars = (containerId, colorClass, envelope) => {
+            const buildStageCards = () => {
+                stageGrid.innerHTML = "";
+                STAGES.forEach((s) => {
+                    const card = document.createElement("div");
+                    card.id = `stageCard${s.id}`;
+                    card.className = "panel-card p-3.5 rounded-2xl border border-lineSoft/70 flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono font-bold text-accentCyan">${s.code}</span>
+                            <span id="stageStatus${s.id}" class="text-[10px] font-mono text-slate-500">INACTIVE</span>
+                        </div>
+                        <div class="text-xs font-bold text-white mt-1.5">${s.name}</div>
+                        <div id="stageDetail${s.id}" class="text-[11px] font-mono text-slate-400 mt-1 truncate">Awaiting trigger</div>
+                    `;
+                    stageGrid.appendChild(card);
+                });
+            };
+
+            const setStage = (id, status, detail = "", state = "active") => {
+                const statusEl = document.getElementById(`stageStatus${id}`);
+                const detailEl = document.getElementById(`stageDetail${id}`);
+                const cardEl = document.getElementById(`stageCard${id}`);
+                if (!statusEl || !detailEl || !cardEl) return;
+                statusEl.textContent = status;
+                detailEl.textContent = detail || status;
+                const colorMap = {
+                    inactive: "text-slate-500",
+                    active: "text-accentAmber",
+                    done: "text-accentEmerald",
+                    error: "text-accentRose"
+                };
+                statusEl.className = `text-[10px] font-mono font-bold ${colorMap[state] || "text-slate-400"}`;
+                cardEl.classList.toggle("border-accentCyan/50", state === "active");
+                cardEl.classList.toggle("border-accentEmerald/40", state === "done");
+                cardEl.classList.toggle("border-accentRose/60", state === "error");
+            };
+
+            const resetStages = () => {
+                STAGES.forEach((s) => setStage(s.id, "INACTIVE", "Awaiting trigger", "inactive"));
+            };
+
+            const setMicState = (state, pillText) => {
+                micConsoleFrame.dataset.state = state;
+                micStatePill.textContent = pillText;
+            };
+
+            const buildWaveBars = (containerId, colorClass) => {
                 const container = document.getElementById(containerId);
                 if (!container) return;
                 container.innerHTML = "";
-                envelope.forEach((factor) => {
+                for (let i = 0; i < 12; i++) {
                     const bar = document.createElement("span");
                     bar.className = `wave-bar ${colorClass}`;
-                    bar.dataset.base = String(factor);
-                    bar.style.height = `${Math.max(6, Math.round(factor * 14))}px`;
-                    bar.style.opacity = String(0.35 + factor * 0.55);
+                    bar.style.height = "6px";
+                    bar.style.opacity = "0.35";
                     container.appendChild(bar);
-                });
+                }
             };
 
-            const leftEnvelope = [0.22, 0.35, 0.5, 0.42, 0.68, 0.85, 0.55, 0.92, 0.72, 0.48, 0.88, 0.62, 0.38, 0.74, 0.46, 0.28];
-            const rightEnvelope = [...leftEnvelope].reverse();
-            buildWaveBars("waveLeft", "bg-accentCyan", leftEnvelope);
-            buildWaveBars("waveRight", "bg-accentViolet", rightEnvelope);
+            const startWaveFeedback = () => {
+                stopWaveFeedback();
+                const bars = Array.from(document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar"));
+                let phase = 0;
+                waveTimer = setInterval(() => {
+                    phase += 0.45;
+                    bars.forEach((bar, i) => {
+                        const h = Math.max(5, Math.round((0.5 + 0.5 * Math.sin(phase + i * 0.65)) * 30));
+                        bar.style.height = `${h}px`;
+                        bar.style.opacity = "0.9";
+                    });
+                }, 90);
+            };
 
-            const resetWaveBars = () => {
+            const stopWaveFeedback = () => {
+                if (waveTimer) {
+                    clearInterval(waveTimer);
+                    waveTimer = null;
+                }
                 document.querySelectorAll("#waveLeft .wave-bar, #waveRight .wave-bar").forEach((bar) => {
-                    const base = Number(bar.dataset.base || 0.3);
-                    bar.style.height = `${Math.max(6, Math.round(base * 14))}px`;
-                    bar.style.opacity = String(0.32 + base * 0.45);
+                    bar.style.height = "6px";
+                    bar.style.opacity = "0.35";
                 });
-            };
-
-            const startMicMeter = async () => {
-                if (!navigator.mediaDevices?.getUserMedia) return;
-                try {
-                    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-                    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-                    if (!AudioContextCtor) return;
-                    audioCtx = new AudioContextCtor();
-                    analyser = audioCtx.createAnalyser();
-                    analyser.fftSize = 128;
-                    const src = audioCtx.createMediaStreamSource(micStream);
-                    src.connect(analyser);
-
-                    const bins = new Uint8Array(analyser.frequencyBinCount);
-                    const leftBars = Array.from(document.querySelectorAll("#waveLeft .wave-bar"));
-                    const rightBars = Array.from(document.querySelectorAll("#waveRight .wave-bar"));
-
-                    const render = () => {
-                        if (!isListening || !analyser) return;
-                        analyser.getByteFrequencyData(bins);
-                        const applySide = (bars, reverse) => {
-                            bars.forEach((bar, i) => {
-                                const idx = reverse ? bars.length - 1 - i : i;
-                                const amp = (bins[idx % bins.length] || 0) / 255;
-                                const h = Math.max(6, Math.round(amp * 62));
-                                bar.style.height = `${h}px`;
-                                bar.style.opacity = String(0.35 + amp * 0.65);
-                            });
-                        };
-                        applySide(leftBars, true);
-                        applySide(rightBars, false);
-                        waveRafId = requestAnimationFrame(render);
-                    };
-                    render();
-                } catch {
-                    // SpeechRecognition can still run independently even if raw AudioContext meter is blocked.
-                }
-            };
-
-            const stopMicMeter = () => {
-                if (waveRafId) {
-                    cancelAnimationFrame(waveRafId);
-                    waveRafId = null;
-                }
-                if (micStream) {
-                    micStream.getTracks().forEach((t) => t.stop());
-                    micStream = null;
-                }
-                if (audioCtx) {
-                    audioCtx.close().catch(() => {});
-                    audioCtx = null;
-                }
-                analyser = null;
-                resetWaveBars();
             };
 
             const setErrorBanner = (msg, isError = false) => {
                 const el = document.getElementById("lastErrorBanner");
                 if (!el) return;
                 el.textContent = msg;
-                el.className = isError
-                    ? "text-xs font-mono text-accentRose mt-1"
-                    : "text-xs font-mono text-slate-400 mt-1";
+                el.className = isError ? "text-xs font-mono text-accentRose mt-1" : "text-xs font-mono text-slate-400 mt-1";
             };
 
             const setBackendBadge = (state, text) => {
-                backendOnline = state === "online";
-                if (!backendBadge) return;
                 backendBadge.textContent = text;
                 backendBadge.className = state === "online"
                     ? "text-[11px] font-mono font-bold text-accentEmerald"
@@ -459,33 +546,12 @@
                         : "text-[11px] font-mono font-bold text-accentAmber";
             };
 
-            const updatePipelineVisual = (stageIndex, statusText, state = "active") => {
-                pipeStages.forEach((stage, idx) => {
-                    if (!stage) return;
-                    if (idx < stageIndex) {
-                        stage.textContent = "OK";
-                        stage.className = "mt-3 text-[11px] font-mono text-accentEmerald font-bold border-t border-lineSoft/70 pt-2";
-                    } else if (idx === stageIndex) {
-                        stage.textContent = statusText;
-                        stage.className = state === "error"
-                            ? "mt-3 text-[11px] font-mono text-accentRose font-bold border-t border-lineSoft/70 pt-2"
-                            : state === "done"
-                                ? "mt-3 text-[11px] font-mono text-accentEmerald font-bold border-t border-lineSoft/70 pt-2"
-                                : "mt-3 text-[11px] font-mono text-accentCyan font-bold border-t border-lineSoft/70 pt-2";
-                    } else {
-                        stage.textContent = "IDLE";
-                        stage.className = "mt-3 text-[11px] font-mono text-slate-600 border-t border-lineSoft/70 pt-2";
-                    }
-                });
-            };
-
             const syncLangUI = () => {
                 const cfg = LANG_CONFIG[currentLang] || LANG_CONFIG.en;
                 voiceStatusText.textContent = isListening ? cfg.voiceActive : cfg.voiceIdle;
                 voiceText.textContent = isListening ? cfg.btnStop : cfg.btnStart;
                 consolePromptTitle.textContent = cfg.prompt;
                 btnVoiceTrigger?.setAttribute("aria-pressed", String(isListening));
-                micConsoleFrame?.classList.toggle("is-listening", isListening);
             };
 
             const isSafeHttpUrl = (url) => {
@@ -597,7 +663,7 @@
                     const remainder = normalized
                         .replace(match[0], " ")
                         .replace(/^(please|open|launch|start|go to|navigate to|visit|show|search|find|play|look up)\s+/i, "")
-                        .replace(/\b(please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
+                        .replace(/\b(and|please|my|the|website|webpage|application|app|account|on|for)\b/gi, " ")
                         .replace(/\s+/g, " ")
                         .trim();
 
@@ -683,20 +749,30 @@
             };
 
             const speakReply = (text, langCode) => {
-                if (!("speechSynthesis" in window) || !text) return;
+                if (!ttsToggle?.checked || !("speechSynthesis" in window) || !text) {
+                    setStage(9, "SKIPPED", "TTS disabled or unsupported", "inactive");
+                    return;
+                }
+                setStage(9, "SPEAKING", text, "active");
                 window.speechSynthesis.cancel();
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = (LANG_CONFIG[langCode] || LANG_CONFIG.en).bcp47;
+                utter.onend = () => setStage(9, "SPOKEN", text, "done");
+                utter.onerror = (e) => setStage(9, "TTS ERROR", e.error || "Synthesis failed", "error");
                 window.speechSynthesis.speak(utter);
             };
 
-            const renderTranscript = (mode, command, data, statusLabel) => {
+            const renderTranscript = (mode, command, data, statusLabel, interimText = "") => {
                 voiceTranscript.textContent = "";
-                [
+                const rows = [
                     { cls: "text-accentCyan", text: `Input [${mode}]: ${command}` },
                     { cls: "text-accentViolet mt-1", text: `Intent: ${data.intent || "UNKNOWN"} | Status: ${statusLabel}` },
                     { cls: "text-accentEmerald mt-2", text: `Action: ${data.action || ""}` }
-                ].forEach(({ cls, text }) => {
+                ];
+                if (interimText) {
+                    rows.push({ cls: "text-slate-400 italic mt-2 text-xs", text: `Interim: ${interimText}` });
+                }
+                rows.forEach(({ cls, text }) => {
                     const div = document.createElement("div");
                     div.className = cls;
                     div.textContent = text;
@@ -728,27 +804,43 @@
                 if (!command) return;
 
                 const startedAt = performance.now();
-                updatePipelineVisual(0, `${mode} CAPTURED`);
+                setMicState("processing", "PROCESSING");
+
+                if (mode !== "VOICE") {
+                    setStage(1, "TEXT INPUT", "Manual command submitted", "done");
+                    setStage(2, "BYPASSED", command, "done");
+                } else {
+                    setStage(2, "FINALIZED", command, "done");
+                }
 
                 const detectedLang = detectScriptLanguage(command, currentLang);
-                const { normalized, tokens } = normalizeAndTokenize(command);
-                const stage2Ms = Math.round(performance.now() - startedAt);
-                document.getElementById("diagDetectedLang").textContent = `${detectedLang.toUpperCase()} (${stage2Ms}ms)`;
-                document.getElementById("diagTokens").textContent = tokens.join(" | ") || normalized;
-                updatePipelineVisual(1, `${stage2Ms}ms`);
+                setStage(3, "DETECTED", detectedLang.toUpperCase(), "done");
 
+                const { normalized, tokens } = normalizeAndTokenize(command);
+                document.getElementById("diagDetectedLang").textContent = detectedLang.toUpperCase();
+
+                setStage(4, "RESOLVING", "Matching intent & platform", "active");
                 const resolved = resolveClientCommand(command, normalized);
                 if (!resolved || !isSafeHttpUrl(resolved.url)) {
-                    updatePipelineVisual(2, "NO MATCH", "error");
+                    setStage(4, "FAILED", "No valid target URL", "error");
+                    setMicState("error", "ERROR");
                     setErrorBanner(`Could not resolve a safe target URL for "${command}".`, true);
                     return;
                 }
+                setStage(4, "RESOLVED", resolved.intent, "done");
+
+                const entitySummary = `platform=${resolved.platform || "none"} | query=${resolved.query || "-"} | tokens=${tokens.length}`;
+                document.getElementById("diagEntities").textContent = entitySummary;
+                setStage(5, "EXTRACTED", entitySummary, "done");
+
+                const moduleName = `${resolved.platform || "web"}_executor`;
+                document.getElementById("diagModule").textContent = moduleName;
+                setStage(6, "SELECTED", moduleName, "done");
+
                 document.getElementById("diagContext").textContent = `${resolved.platform || "web"} :: ${resolved.query || "open"}`;
-                updatePipelineVisual(2, resolved.intent);
+                setStage(7, "DISPATCHING", "POST /api/command", "active");
 
-                updatePipelineVisual(3, "DISPATCHING");
                 let backendData = null;
-
                 try {
                     const controller = new AbortController();
                     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -776,13 +868,16 @@
                     }
                     backendData = await res.json();
                     setBackendBadge("online", "FLASK + DB ONLINE");
+                    setStage(7, "COMPLETED", `HTTP ${res.status}`, "done");
                 } catch (err) {
                     const elapsed = Math.round(performance.now() - startedAt);
                     document.getElementById("metricLatency").textContent = `${elapsed}ms`;
-                    updatePipelineVisual(3, "FAILED", "error");
-                    updatePipelineVisual(4, "ABORTED", "error");
+                    setStage(7, "FAILED", err.message, "error");
+                    setStage(8, "ABORTED", "No backend result", "error");
+                    setStage(9, "SKIPPED", "Execution aborted", "inactive");
+                    setMicState("error", "ERROR");
                     setBackendBadge("error", "BACKEND ERROR");
-                    setErrorBanner(`Stage 04 failed: ${err.message}. Execution halted (no fabricated success).`, true);
+                    setErrorBanner(`Stage 07 failed: ${err.message}`, true);
                     renderTranscript(mode, command, { intent: resolved.intent, action: err.message }, "FAILED");
                     sessionHistory.unshift({ created_at: new Date().toISOString(), mode, raw_command: command, intent: resolved.intent, status: "FAILED", duration_ms: elapsed });
                     renderHistoryTable(sessionHistory);
@@ -790,7 +885,7 @@
                 }
 
                 if (backendData.requires_confirmation) {
-                    updatePipelineVisual(3, "CONFIRM GATE");
+                    setStage(7, "CONFIRM GATE", "Awaiting user approval", "active");
                     const payload = backendData.confirmation_payload || {};
                     const approved = window.confirm(`Confirmation Required [${backendData.intent}]\n${payload.summary || backendData.action || command}\n\nProceed?`);
                     try {
@@ -805,7 +900,9 @@
                     if (!approved) {
                         const elapsed = Math.round(performance.now() - startedAt);
                         document.getElementById("metricLatency").textContent = `${elapsed}ms`;
-                        updatePipelineVisual(4, "CANCELLED", "error");
+                        setStage(8, "CANCELLED", "User declined", "error");
+                        setStage(9, "SKIPPED", "Cancelled", "inactive");
+                        setMicState("idle", "CANCELLED");
                         renderTranscript(mode, command, backendData, "CANCELLED");
                         await syncHistoryFromBackend();
                         return;
@@ -821,27 +918,130 @@
 
                 const finalData = backendData && isSafeHttpUrl(backendData.url) ? backendData : null;
                 if (!finalData) {
-                    updatePipelineVisual(3, "INVALID URL", "error");
+                    setStage(8, "INVALID", "Missing target URL", "error");
+                    setMicState("error", "ERROR");
                     setErrorBanner("Backend did not return a valid target URL.", true);
                     return;
                 }
 
                 const elapsed = Math.round(performance.now() - startedAt);
                 document.getElementById("metricLatency").textContent = `${finalData.duration_ms ?? elapsed}ms`;
-                updatePipelineVisual(3, "PERSISTED", "done");
+                setStage(8, "RETRIEVED", finalData.url, "done");
 
                 lastContext = { platform: finalData.platform || resolved.platform, query: finalData.query || resolved.query, area: currentArea || lastContext.area };
                 renderTranscript(mode, command, finalData, "EXECUTED");
                 speakReply(finalData.action || "", detectedLang);
+
                 const opened = navigateToUrl(finalData.url, Boolean(sameTabToggle?.checked));
                 if (!opened && !sameTabToggle?.checked) {
                     setErrorBanner("Popup blocked by browser; use the 'Open Target' link in the transcript.", true);
                 } else {
                     setErrorBanner("No errors recorded in this session.", false);
                 }
-                updatePipelineVisual(4, "EXECUTED", "done");
+                setMicState("success", "EXECUTED");
                 await syncHistoryFromBackend();
             }
+
+            const stopVoice = () => {
+                manualStopRequested = true;
+                try {
+                    recognition?.stop();
+                } catch {}
+            };
+
+            const toggleVoice = () => {
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!SR) {
+                    setStage(1, "UNSUPPORTED", "Web Speech API unavailable", "error");
+                    setMicState("error", "UNSUPPORTED");
+                    setErrorBanner("Browser Web Speech API is unavailable; use text input or /api/transcribe.", true);
+                    return;
+                }
+                if (isListening) {
+                    stopVoice();
+                    return;
+                }
+
+                if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+                    setErrorBanner("Microphone access requires HTTPS or localhost.", true);
+                }
+
+                manualStopRequested = false;
+                recognition = new SR();
+                recognition.continuous = Boolean(continuousToggle?.checked);
+                recognition.interimResults = true;
+                recognition.maxAlternatives = 1;
+                recognition.lang = (LANG_CONFIG[currentLang] || LANG_CONFIG.en).bcp47;
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-accentEmerald animate-ping";
+                    setMicState("listening", "LISTENING");
+                    setStage(1, "CAPTURING", recognition.lang, "active");
+                    setStage(2, "LISTENING", "Waiting for speech...", "active");
+                    startWaveFeedback();
+                    syncLangUI();
+                };
+
+                recognition.onresult = (event) => {
+                    let interim = "";
+                    let finalTranscript = "";
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const res = event.results[i];
+                        const txt = res[0]?.transcript || "";
+                        if (res.isFinal) finalTranscript += txt;
+                        else interim += txt;
+                    }
+                    if (interim) {
+                        setStage(2, "INTERIM", interim.trim(), "active");
+                        voiceTranscript.textContent = `Listening: ${interim.trim()}`;
+                    }
+                    const cleaned = finalTranscript.trim();
+                    if (cleaned) {
+                        setStage(1, "CAPTURED", "Audio finalized", "done");
+                        processPipelineCommand(cleaned, "VOICE");
+                    }
+                };
+
+                recognition.onerror = (event) => {
+                    const code = event.error || "unknown";
+                    const messages = {
+                        "not-allowed": "Microphone permission denied in browser settings.",
+                        "audio-capture": "No working microphone input device detected.",
+                        "no-speech": "No speech detected before timeout.",
+                        "network": "Speech recognition network error."
+                    };
+                    setStage(1, "ERROR", code, "error");
+                    setMicState("error", "MIC ERROR");
+                    setErrorBanner(messages[code] || `Speech recognition error: ${code}`, true);
+                    if (code === "not-allowed" || code === "audio-capture") {
+                        manualStopRequested = true;
+                    }
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    voiceStatusDot.className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+                    stopWaveFeedback();
+                    syncLangUI();
+                    if (continuousToggle?.checked && !manualStopRequested) {
+                        try {
+                            recognition.start();
+                        } catch {}
+                    } else if (micConsoleFrame.dataset.state === "listening") {
+                        setMicState("idle", "IDLE");
+                    }
+                };
+
+                try {
+                    recognition.start();
+                } catch (err) {
+                    stopWaveFeedback();
+                    setStage(1, "FAILED", err.message, "error");
+                    setMicState("error", "ERROR");
+                    setErrorBanner(`Could not start microphone capture: ${err.message}`, true);
+                }
+            };
 
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(
@@ -863,6 +1063,7 @@
                 syncLangUI();
             });
 
+            document.getElementById("btnResetStages")?.addEventListener("click", resetStages);
             document.getElementById("btnRefreshHistory")?.addEventListener("click", syncHistoryFromBackend);
 
             document.getElementById("textCommandForm")?.addEventListener("submit", (e) => {
@@ -874,65 +1075,19 @@
                 input.value = "";
             });
 
-            const toggleVoice = () => {
-                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-                if (!SR) {
-                    setErrorBanner("Browser Web Speech API is unavailable here; use text input or /api/transcribe.", true);
-                    return;
-                }
-                if (isListening) {
-                    recognition?.stop();
-                    return;
-                }
-                recognition = new SR();
-                recognition.continuous = false;
-                recognition.interimResults = false;
-                recognition.lang = (LANG_CONFIG[currentLang] || LANG_CONFIG.en).bcp47;
-
-                recognition.onstart = () => {
-                    isListening = true;
-                    voiceStatusDot.className = "w-3 h-3 rounded-full bg-accentEmerald animate-ping";
-                    updatePipelineVisual(0, "LISTENING");
-                    syncLangUI();
-                    startMicMeter();
-                };
-                recognition.onresult = (e) => {
-                    const transcript = e.results?.[0]?.[0]?.transcript || "";
-                    if (!transcript) {
-                        updatePipelineVisual(1, "EMPTY SPEECH", "error");
-                        setErrorBanner("No speech transcript returned by browser STT.", true);
-                        return;
-                    }
-                    processPipelineCommand(transcript, "VOICE");
-                };
-                recognition.onerror = (e) => {
-                    updatePipelineVisual(1, "STT ERROR", "error");
-                    setErrorBanner(`Speech recognition error: ${e.error || "unknown"}`, true);
-                };
-                recognition.onend = () => {
-                    isListening = false;
-                    voiceStatusDot.className = "w-3 h-3 rounded-full bg-slate-500";
-                    stopMicMeter();
-                    syncLangUI();
-                };
-
-                try {
-                    recognition.start();
-                } catch (err) {
-                    stopMicMeter();
-                    setErrorBanner(`Could not start microphone capture: ${err.message}`, true);
-                }
-            };
-
-            let recognition = null;
             btnVoiceTrigger?.addEventListener("click", toggleVoice);
             btnVoiceCaption?.addEventListener("click", toggleVoice);
 
             window.addEventListener("pagehide", () => {
-                stopMicMeter();
+                stopVoice();
+                stopWaveFeedback();
                 if ("speechSynthesis" in window) window.speechSynthesis.cancel();
             });
 
+            buildStageCards();
+            resetStages();
+            buildWaveBars("waveLeft", "bg-accentCyan");
+            buildWaveBars("waveRight", "bg-accentViolet");
             syncLangUI();
             checkHealth();
         });
