@@ -226,84 +226,118 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
-                    <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
-                </div>
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
-                    <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
-                </div>
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
-                    <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
-                </div>
-                <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
-                    <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
-                    <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
-                </div>
+           <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-5 text-xs font-mono">
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Detected Language</div>
+                <div id="diagDetectedLang" class="text-white font-bold mt-1">--</div>
             </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs font-mono border-collapse">
-                    <thead>
-                        <tr class="border-b border-lineSoft text-slate-400">
-                            <th class="py-2 pr-3">Time</th>
-                            <th class="py-2 pr-3">Mode</th>
-                            <th class="py-2 pr-3">Command</th>
-                            <th class="py-2 pr-3">Intent</th>
-                            <th class="py-2 pr-3">Status</th>
-                            <th class="py-2">ms</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
-                        <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
-                    </tbody>
-                </table>
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Entities / Query</div>
+                <div id="diagEntities" class="text-white font-bold mt-1 truncate">--</div>
+            </div>
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Selected Module</div>
+                <div id="diagModule" class="text-white font-bold mt-1 truncate">--</div>
+            </div>
+            <div class="bg-surfaceBase p-3 rounded-2xl border border-lineSoft">
+                <div class="text-slate-400 uppercase text-[10px]">Last Context Target</div>
+                <div id="diagContext" class="text-white font-bold mt-1 truncate">--</div>
             </div>
         </div>
-    </section>
 
-    <footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
-        &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
-    </footer>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono border-collapse">
+                <thead>
+                    <tr class="border-b border-lineSoft text-slate-400">
+                        <th class="py-2 pr-3">Time</th>
+                        <th class="py-2 pr-3">Mode</th>
+                        <th class="py-2 pr-3">Command</th>
+                        <th class="py-2 pr-3">Intent</th>
+                        <th class="py-2 pr-3">Status</th>
+                        <th class="py-2">ms</th>
+                    </tr>
+                </thead>
+                <tbody id="historyTableBody" class="divide-y divide-lineSoft/60 text-slate-200">
+                    <tr><td colspan="6" class="py-4 text-center text-slate-500 italic">No persisted commands loaded yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const BACKEND_URL = "https://cognitive-speech-ai-api.onrender.com";
-            const REQUEST_TIMEOUT_MS = 60000;
+<footer id="footerText" class="mt-auto text-center py-6 text-xs text-slate-400 border-t border-lineSoft bg-surfaceBase">
+    &copy; 2026 All Rights Reserved &mdash; Rameshkumar K
+</footer>
 
-            const STAGES = [
-                { id: 1, code: "Stage 01", name: "Live Audio Capture" },
-                { id: 2, code: "Stage 02", name: "Speech-to-Text Engine" },
-                { id: 3, code: "Stage 03", name: "Language Detection" },
-                { id: 4, code: "Stage 04", name: "Intent Recognition" },
-                { id: 5, code: "Stage 05", name: "Entity & Keyword Extraction" },
-                { id: 6, code: "Stage 06", name: "Dynamic Module Selection" },
-                { id: 7, code: "Stage 07", name: "Backend / API Execution" },
-                { id: 8, code: "Stage 08", name: "Result Retrieval" },
-                { id: 9, code: "Stage 09", name: "AI Voice Response" }
-            ];
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const BACKEND_URL = "[https://cognitive-speech-ai-api.onrender.com](https://cognitive-speech-ai-api.onrender.com)";
+        const REQUEST_TIMEOUT_MS = 60000;
+        const STORAGE_LANG_KEY = "cognitive_speech_lang";
 
-            const LANG_CONFIG = {
-                en: { bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
-                ta: { bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
-                hi: { bcp47: "hi-IN", voiceIdle: "माइक्रोफ़ोन तैयार", voiceActive: "आवाज़ रिकॉर्ड हो रही है...", prompt: "अपना कमांड बोलें या टाइप करें...", btnStart: "वॉइस असिस्टेंट सक्रिय करने के लिए क्लिक करें", btnStop: "रोकने के लिए क्लिक करें" },
-                kn: { bcp47: "kn-IN", voiceIdle: "ಮೈಕ್ರೊಫೋನ್ ಸಿದ್ಧ", voiceActive: "ಧ್ವನಿ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ...", prompt: "ನಿಮ್ಮ ಆಜ್ಞೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...", btnStart: "ವಾಯ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ", btnStop: "ನಿಲ್ಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ" },
-                te: { bcp47: "te-IN", voiceIdle: "మైక్రోఫోన్ సిద్ధంగా ఉంది", voiceActive: "వాయిస్ రికార్డింగ్...", prompt: "మీ ఆదేశాన్ని మాట్లాడండి లేదా టైప్ చేయండి...", btnStart: "వాయిస్ అసిస్టెంట్‌ను ఆన్ చేయడానికి క్లిక్ చేయండి", btnStop: "ఆపడానికి క్లిక్ చేయండి" },
-                ml: { bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് ചെയ്യുക" },
-                bn: { bcp47: "bn-IN", voiceIdle: "মাইক্রোফোন প্রস্তুত", voiceActive: "কণ্ঠস্বর রেকর্ড হচ্ছে...", prompt: "আপনার কমান্ড বলুন বা টাইপ করুন...", btnStart: "ভয়েস অ্যাসিস্ট্যান্ট চালু করতে ক্লিক করুন", btnStop: "বন্ধ করতে ক্লিক করুন" },
-                mr: { bcp47: "mr-IN", voiceIdle: "मायक्रोफोन सज्ज", voiceActive: "आवाज रेकॉर्ड होत आहे...", prompt: "तुमचा कमांड बोला किंवा टाइप करा...", btnStart: "व्हॉइस असिस्टंट सुरू करण्यासाठी क्लिक करा", btnStop: "थांबवण्यासाठी क्लिक करा" },
-                gu: { bcp47: "gu-IN", voiceIdle: "માઇક્રોફોન તૈયાર", voiceActive: "અવાજ રેકોર્ડ થઈ રહ્યો છે...", prompt: "તમારો આદેશ બોલો અથવા ટાઇપ કરો...", btnStart: "વૉઇસ આસિસ્ટન્ટ સક્રિય કરવા ક્લિક કરો", btnStop: "બંધ કરવા ક્લિક કરો" },
-                pa: { bcp47: "pa-IN", voiceIdle: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤਿਆਰ", voiceActive: "ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ...", prompt: "ਆਪਣੀ ਕਮਾਂਡ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ...", btnStart: "ਵੌਇਸ ਅਸਿਸਟੈਂਟ ਚਾਲੂ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ", btnStop: "ਰੋਕਣ ਲਈ ਕਲਿੱਕ ਕਰੋ" }
-            };
-const t = (key, lang = currentLang) => {
+        const LANG_CONFIG = {
+            en: { htmlLang: "en", bcp47: "en-IN", voiceIdle: "Microphone Idle", voiceActive: "Capturing Speech...", prompt: "Speak or Type Your Command...", btnStart: "Click to Activate Voice Assistant", btnStop: "Click to Stop Voice Assistant" },
+            ta: { htmlLang: "ta", bcp47: "ta-IN", voiceIdle: "மைக்ரோஃபோன் தயார்", voiceActive: "குரல் பதிவு நடக்கிறது...", prompt: "உங்கள் கட்டளையைப் பேசுங்கள் அல்லது தட்டச்சு செய்யுங்கள்...", btnStart: "குரல் உதவியாளரை இயக்க கிளிக் செய்யவும்", btnStop: "பதிவை நிறுத்த கிளிக் செய்யவும்" },
+            hi: { htmlLang: "hi", bcp47: "hi-IN", voiceIdle: "माइक्रोफ़ोन तैयार", voiceActive: "आवाज़ रिकॉर्ड हो रही है...", prompt: "अपना कमांड बोलें या टाइप करें...", btnStart: "वॉइस असिस्टेंट सक्रिय करने के लिए क्लिक करें", btnStop: "रोकने के लिए क्लिक करें" },
+            kn: { htmlLang: "kn", bcp47: "kn-IN", voiceIdle: "ಮೈಕ್ರೊಫೋನ್ ಸಿದ್ಧ", voiceActive: "ಧ್ವನಿ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ...", prompt: "ನಿಮ್ಮ ಆಜ್ಞೆಯನ್ನು ಮಾತನಾಡಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ...", btnStart: "ವಾಯ್ಸ್ ಅಸಿಸ್ಟೆಂಟ್ ಸಕ್ರಿಯಗೊಳಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ", btnStop: "ನಿಲ್ಲಿಸಲು ಕ್ಲಿಕ್ ಮಾಡಿ" },
+            te: { htmlLang: "te", bcp47: "te-IN", voiceIdle: "మైక్రోఫోన్ సిద్ధంగా ఉంది", voiceActive: "వాయిస్ రికార్డింగ్...", prompt: "మీ ఆదేశాన్ని మాట్లాడండి లేదా టైప్ చేయండి...", btnStart: "వాయిస్ అసిస్టెంట్‌ను ఆన్ చేయడానికి క్లిక్ చేయండి", btnStop: "ఆపడానికి క్లిక్ చేయండి" },
+            ml: { htmlLang: "ml", bcp47: "ml-IN", voiceIdle: "മൈക്രോഫോൺ സജ്ജം", voiceActive: "ശബ്ദം റെക്കോർഡ് ചെയ്യുന്നു...", prompt: "നിങ്ങളുടെ കമാൻഡ് പറയുക അല്ലെങ്കിൽ ടൈപ്പ് ചെയ്യുക...", btnStart: "വോയ്‌സ് അസിസ്റ്റന്റ് സജീവമാക്കാൻ ക്ലിക്ക് ചെയ്യുക", btnStop: "നിർത്താൻ ക്ലിക്ക് ചെയ്യുക" },
+            bn: { htmlLang: "bn", bcp47: "bn-IN", voiceIdle: "মাইক্রোফোন প্রস্তুত", voiceActive: "কণ্ঠস্বর রেকর্ড হচ্ছে...", prompt: "আপনার কমান্ড বলুন বা টাইপ করুন...", btnStart: "ভয়েস অ্যাসিস্ট্যান্ট চালু করতে ক্লিক করুন", btnStop: "বন্ধ করতে ক্লিক করুন" },
+            mr: { htmlLang: "mr", bcp47: "mr-IN", voiceIdle: "मायक्रोफोन सज्ज", voiceActive: "आवाज रेकॉर्ड होत आहे...", prompt: "तुमचा कमांड बोला किंवा टाइप करा...", btnStart: "व्हॉइस असिस्टंट सुरू करण्यासाठी क्लिक करा", btnStop: "थांबवण्यासाठी क्लिक करा" },
+            gu: { htmlLang: "gu", bcp47: "gu-IN", voiceIdle: "માઇક્રોફોન તૈયાર", voiceActive: "અવાજ રેકોર્ડ થઈ રહ્યો છે...", prompt: "તમારો આદેશ બોલો અથવા ટાઇપ કરો...", btnStart: "વૉઇસ આસિસ્ટન્ટ સક્રિય કરવા ક્લિક કરો", btnStop: "બંધ કરવા ક્લિક કરો" },
+            pa: { htmlLang: "pa", bcp47: "pa-IN", voiceIdle: "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਤਿਆਰ", voiceActive: "ਆਵਾਜ਼ ਰਿਕਾਰਡ ਹੋ ਰਹੀ ਹੈ...", prompt: "ਆਪਣੀ ਕਮਾਂਡ ਬੋਲੋ ਜਾਂ ਟਾਈਪ ਕਰੋ...", btnStart: "ਵੌਇਸ ਅਸਿਸਟੈਂਟ ਚਾਲੂ ਕਰਨ ਲਈ ਕਲਿੱਕ ਕਰੋ", btnStop: "ਰੋਕਣ ਲਈ ਕਲਿੱਕ ਕਰੋ" },
+            or: { htmlLang: "or", bcp47: "or-IN", voiceIdle: "ମାଇକ୍ରୋଫୋନ୍ ପ୍ରସ୍ତୁତ", voiceActive: "ଭଏସ୍ ରେକର୍ଡ ହେଉଛି...", prompt: "ଆପଣଙ୍କ କମାଣ୍ଡ କୁହନ୍ତୁ କିମ୍ବା ଲେଖନ୍ତୁ...", btnStart: "ଭଏସ୍ ଆସିଷ୍ଟାଣ୍ଟ୍ ସକ୍ରିୟ କରନ୍ତୁ", btnStop: "ବନ୍ଦ କରନ୍ତୁ" }
+        };
+
+        const LOCALES = LANG_CONFIG;
+
+        const I18N = {
+            en: {
+                pageTitle: "Cognitive Speech AI — Real-Time Voice Console",
+                backendChecking: "CHECKING...",
+                backendOnline: "ONLINE",
+                backendError: "ERROR",
+                noError: "No errors recorded in this session.",
+                noHistory: "No persisted commands loaded yet.",
+                pillIdle: "IDLE",
+                pillListening: "LISTENING",
+                pillProcessing: "PROCESSING",
+                pillSuccess: "DONE",
+                pillError: "ERROR",
+                pillUnsupported: "UNSUPPORTED",
+                pillCancelled: "CANCELLED",
+                stageInactive: "IDLE",
+                stageAwaiting: "Awaiting execution",
+                inputLabel: "INPUT",
+                intentLabel: "INTENT",
+                statusLabel: "STATUS",
+                actionLabel: "ACTION",
+                openTarget: "Open Target",
+                errNotAllowed: "Microphone permission was denied.",
+                errAudioCapture: "No microphone device was found.",
+                errNoSpeech: "No speech detected.",
+                errNetwork: "Speech recognition network error.",
+                errLanguage: "Selected language is not supported by speech engine.",
+                errUnsupported: "Web Speech API is not supported in this browser.",
+                errInsecure: "Microphone requires HTTPS or localhost.",
+                errPopup: "Popup blocked; use the link below to open.",
+                stageNames: [
+                    "Live Audio Capture", "Speech-to-Text Engine", "Language Detection",
+                    "Intent Recognition", "Entity & Keyword Extraction", "Dynamic Module Selection",
+                    "Backend / API Execution", "Result Retrieval", "AI Voice Response"
+                ]
+            }
+        };
+
+        const t = (key, lang = currentLang) => {
             const pack = I18N[lang] || I18N.en;
-            if (key in pack) return pack[key];
+            if (pack && key in pack) return pack[key];
             if (key in I18N.en) return I18N.en[key];
+            const cfg = LANG_CONFIG[lang] || LANG_CONFIG.en;
+            if (cfg && key in cfg) return cfg[key];
             return key;
         };
+
         const PLATFORMS = [
             {"name": "amazon", "aliases": ["amazon shopping", "buy products", "அமேசான்", "अमेज़न", "ಅಮೆಜಾನ್"], "base": "[https://www.amazon.in/](https://www.amazon.in/)", "search": "/s?k="},
             {"name": "flipkart", "aliases": ["flipkart shopping"], "base": "[https://www.flipkart.com/](https://www.flipkart.com/)", "search": "/search?q="},
